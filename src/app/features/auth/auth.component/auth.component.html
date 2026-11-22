@@ -1,0 +1,47 @@
+<p-toast />
+
+<div id="auth-component">
+    @if (state() === AuthState.LOGIN) {
+      <form [formGroup]="loginForm" (ngSubmit)="login()">
+        <h1>Connexion</h1>
+
+        <p-floatlabel variant="on">
+          <input pInputText id="email" type="email" formControlName="email" />
+          <label for="email">Email</label>
+        </p-floatlabel>
+      
+        <p-floatlabel variant="on">
+          <input pInputText id="password" type="password" formControlName="password" />
+          <label for="password">Mot de passe</label>
+        </p-floatlabel>
+      
+        <button pButton type="submit">Connexion</button>
+      </form>
+    } @else {
+      <form [formGroup]="registerForm" (ngSubmit)="register()">
+        <h1>Inscription</h1>
+
+        <p-floatlabel variant="on">
+          <label for="username">Nom d'utilisateur</label>
+          <input pInputText id="username" type="text" formControlName="username" />
+        </p-floatlabel>
+
+        <p-floatlabel variant="on">
+          <label for="email">Email</label>
+          <input pInputText id="email" type="email" formControlName="email" />
+        </p-floatlabel>
+    
+        <p-floatlabel variant="on">
+          <label for="password">Mot de passe</label>
+          <input pInputText id="password" type="password" formControlName="password" />
+        </p-floatlabel>
+    
+        <p-floatlabel variant="on">
+          <label for="confirmPassword">Confirmer le mot de passe</label>
+          <input pInputText id="confirmPassword" type="password" formControlName="confirmPassword" />
+        </p-floatlabel>
+    
+        <button pButton type="submit">S'inscrire</button>
+      </form>
+    }
+</div>
