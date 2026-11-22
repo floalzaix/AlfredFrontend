@@ -1,0 +1,78 @@
+.auth-page {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: var(--app-space-6) var(--app-space-4);
+}
+
+.auth-page__backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      125deg,
+      color-mix(in srgb, var(--app-hero-from) 92%, transparent) 0%,
+      color-mix(in srgb, var(--app-hero-via) 88%, transparent) 48%,
+      color-mix(in srgb, var(--app-hero-to) 78%, transparent) 100%
+    ),
+    radial-gradient(
+      120% 80% at 10% 20%,
+      color-mix(in srgb, var(--app-primary) 28%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      90% 70% at 90% 80%,
+      color-mix(in srgb, #60a5fa 18%, transparent),
+      transparent 50%
+    ),
+    var(--app-hero-from);
+  z-index: 0;
+}
+
+.auth-page__backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, #ffffff 6%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, #ffffff 6%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 72px 72px;
+  mask-image: linear-gradient(180deg, #000 20%, transparent 90%);
+  opacity: 0.45;
+}
+
+.auth-page__backdrop::after {
+  content: "";
+  position: absolute;
+  left: -10%;
+  bottom: -20%;
+  width: 55%;
+  height: 55%;
+  background: linear-gradient(
+    40deg,
+    color-mix(in srgb, #93c5fd 16%, transparent),
+    transparent 70%
+  );
+  clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 100%);
+}
+
+.auth-page__content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+
+html.app-dark .auth-page__backdrop::before {
+  opacity: 0.28;
+}

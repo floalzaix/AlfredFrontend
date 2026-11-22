@@ -1,47 +1,121 @@
 <p-toast />
 
-<div id="auth-component">
-    @if (state() === AuthState.LOGIN) {
-      <form [formGroup]="loginForm" (ngSubmit)="login()">
-        <h1>Connexion</h1>
+<section
+  class="auth-card app-surface app-surface--elevated"
+  [attr.aria-label]="state() === AuthState.LOGIN ? 'Connexion' : 'Inscription'"
+>
+  <header class="auth-card__header">
+    <p class="auth-card__brand" aria-label="Alfred">
+      <span aria-hidden="true">A</span>
+      <span aria-hidden="true">L</span>
+      <span aria-hidden="true">F</span>
+      <span aria-hidden="true">R</span>
+      <span aria-hidden="true">E</span>
+      <span aria-hidden="true">D</span>
+    </p>
 
-        <p-floatlabel variant="on">
-          <input pInputText id="email" type="email" formControlName="email" />
-          <label for="email">Email</label>
-        </p-floatlabel>
-      
-        <p-floatlabel variant="on">
-          <input pInputText id="password" type="password" formControlName="password" />
-          <label for="password">Mot de passe</label>
-        </p-floatlabel>
-      
-        <button pButton type="submit">Connexion</button>
-      </form>
-    } @else {
-      <form [formGroup]="registerForm" (ngSubmit)="register()">
-        <h1>Inscription</h1>
+    <p class="app-subtitle auth-card__subtitle">
+      @if (state() === AuthState.LOGIN) {
+        Accédez à votre espace pour poursuivre.
+      } @else {
+        Créez un compte pour démarrer.
+      }
+    </p>
+  </header>
 
-        <p-floatlabel variant="on">
-          <label for="username">Nom d'utilisateur</label>
-          <input pInputText id="username" type="text" formControlName="username" />
-        </p-floatlabel>
+  <p-selectbutton
+    class="auth-card__modes"
+    [options]="authModes"
+    [ngModel]="state()"
+    (ngModelChange)="onAuthModeChange($event)"
+    optionLabel="label"
+    optionValue="value"
+    aria-label="Choisir connexion ou inscription"
+  />
 
-        <p-floatlabel variant="on">
-          <label for="email">Email</label>
-          <input pInputText id="email" type="email" formControlName="email" />
-        </p-floatlabel>
-    
-        <p-floatlabel variant="on">
-          <label for="password">Mot de passe</label>
-          <input pInputText id="password" type="password" formControlName="password" />
-        </p-floatlabel>
-    
-        <p-floatlabel variant="on">
-          <label for="confirmPassword">Confirmer le mot de passe</label>
-          <input pInputText id="confirmPassword" type="password" formControlName="confirmPassword" />
-        </p-floatlabel>
-    
-        <button pButton type="submit">S'inscrire</button>
-      </form>
-    }
-</div>
+  @if (state() === AuthState.LOGIN) {
+    <form class="auth-form app-stack" [formGroup]="loginForm" (ngSubmit)="login()">
+      <p-floatlabel variant="on">
+        <input
+          pInputText
+          id="login-email"
+          type="email"
+          autocomplete="email"
+          formControlName="email"
+        />
+        <label for="login-email">Email</label>
+      </p-floatlabel>
+
+      <p-floatlabel variant="on">
+        <input
+          pInputText
+          id="login-password"
+          type="password"
+          autocomplete="current-password"
+          formControlName="password"
+        />
+        <label for="login-password">Mot de passe</label>
+      </p-floatlabel>
+
+      <p-button
+        type="submit"
+        label="Se connecter"
+        styleClass="auth-form__submit"
+        [fluid]="true"
+      />
+    </form>
+  } @else {
+    <form class="auth-form app-stack" [formGroup]="registerForm" (ngSubmit)="register()">
+      <p-floatlabel variant="on">
+        <input
+          pInputText
+          id="register-username"
+          type="text"
+          autocomplete="username"
+          formControlName="username"
+        />
+        <label for="register-username">Nom d'utilisateur</label>
+      </p-floatlabel>
+
+      <p-floatlabel variant="on">
+        <input
+          pInputText
+          id="register-email"
+          type="email"
+          autocomplete="email"
+          formControlName="email"
+        />
+        <label for="register-email">Email</label>
+      </p-floatlabel>
+
+      <p-floatlabel variant="on">
+        <input
+          pInputText
+          id="register-password"
+          type="password"
+          autocomplete="new-password"
+          formControlName="password"
+        />
+        <label for="register-password">Mot de passe</label>
+      </p-floatlabel>
+
+      <p-floatlabel variant="on">
+        <input
+          pInputText
+          id="register-confirm-password"
+          type="password"
+          autocomplete="new-password"
+          formControlName="confirmPassword"
+        />
+        <label for="register-confirm-password">Confirmer le mot de passe</label>
+      </p-floatlabel>
+
+      <p-button
+        type="submit"
+        label="S'inscrire"
+        styleClass="auth-form__submit"
+        [fluid]="true"
+      />
+    </form>
+  }
+</section>

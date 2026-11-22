@@ -1,1 +1,213 @@
-/* You can add global styles to this file, and also import other style files */
+@layer app-reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+  }
+
+  body {
+    font-family: "Manrope", "Segoe UI", sans-serif;
+    font-optical-sizing: auto;
+    background: var(--app-bg);
+    color: var(--app-text);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  img {
+    max-width: 100%;
+    display: block;
+  }
+}
+
+@layer app {
+  :root {
+    --app-bg: #f4f7fb;
+    --app-bg-accent: #e8eef6;
+    --app-surface: #ffffff;
+    --app-surface-elevated: #ffffff;
+    --app-text: #0b1f3a;
+    --app-text-muted: #5a6f86;
+    --app-border: #d7e0ea;
+    --app-primary: var(--p-primary-color, #3b82f6);
+    --app-primary-contrast: var(--p-primary-contrast-color, #ffffff);
+    --app-hero-from: #0b1f3a;
+    --app-hero-via: #14365f;
+    --app-hero-to: #1d4f8c;
+    --app-shadow-sm: 0 1px 2px rgba(11, 31, 58, 0.06);
+    --app-shadow-md: 0 8px 24px rgba(11, 31, 58, 0.1);
+    --app-radius: 0;
+    --app-space-1: 0.25rem;
+    --app-space-2: 0.5rem;
+    --app-space-3: 0.75rem;
+    --app-space-4: 1rem;
+    --app-space-5: 1.5rem;
+    --app-space-6: 2rem;
+    --app-space-7: 3rem;
+    --app-font-display: "Manrope", "Segoe UI", sans-serif;
+    --app-font-brand: "Syne", "Manrope", sans-serif;
+    --app-container: 72rem;
+  }
+
+  html.app-dark {
+    --app-bg: #060d18;
+    --app-bg-accent: #0b1628;
+    --app-surface: #0f1c30;
+    --app-surface-elevated: #13233a;
+    --app-text: #eef3f8;
+    --app-text-muted: #9bb0c4;
+    --app-border: #1e3352;
+    --app-hero-from: #040a12;
+    --app-hero-via: #0b1628;
+    --app-hero-to: #123056;
+    --app-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --app-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  /*
+   * Overrides PrimeNG : certains composants gardent des rayons / styles
+   * qui ne suivent pas parfaitement les design tokens (ToggleSwitch, etc.).
+   */
+  .p-button,
+  .p-inputtext,
+  .p-selectbutton,
+  .p-selectbutton .p-togglebutton,
+  .p-card,
+  .p-dialog,
+  .p-toast .p-toast-message,
+  .p-floatlabel input,
+  .p-floatlabel textarea,
+  .p-toggleswitch,
+  .p-toggleswitch-slider,
+  .p-toggleswitch-handle {
+    border-radius: 0 !important;
+  }
+
+  .p-inputtext,
+  .p-floatlabel {
+    width: 100%;
+  }
+
+  .p-floatlabel input.p-inputtext {
+    width: 100%;
+  }
+
+  .p-button {
+    justify-content: center;
+  }
+
+  .p-selectbutton {
+    display: flex;
+    width: 100%;
+    border: 1px solid var(--app-border);
+    background: var(--app-bg-accent);
+  }
+
+  .p-selectbutton .p-togglebutton {
+    flex: 1 1 0;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: var(--app-text-muted) !important;
+  }
+
+  .p-selectbutton .p-togglebutton .p-togglebutton-content {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  .p-selectbutton .p-togglebutton .p-togglebutton-label {
+    color: inherit !important;
+  }
+
+  /*
+   * SelectButton checked : entre blanc pur et bleu saturé —
+   * glace bleutée + texte navy (contraste AA, moins « aquarelle »).
+   */
+  .p-selectbutton .p-togglebutton.p-togglebutton-checked,
+  .p-selectbutton .p-togglebutton.p-togglebutton-checked:hover {
+    background: #d9e4f5 !important;
+    border-color: #d9e4f5 !important;
+    color: #0b1f3a !important;
+  }
+
+  .p-selectbutton .p-togglebutton.p-togglebutton-checked .p-togglebutton-content,
+  .p-selectbutton .p-togglebutton.p-togglebutton-checked:hover .p-togglebutton-content {
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #0b1f3a !important;
+  }
+
+  .p-selectbutton .p-togglebutton.p-togglebutton-checked .p-togglebutton-label,
+  .p-selectbutton .p-togglebutton.p-togglebutton-checked .p-togglebutton-icon {
+    color: #0b1f3a !important;
+  }
+
+  .p-toggleswitch-slider {
+    border-radius: 0 !important;
+  }
+
+  .p-toggleswitch-handle {
+    border-radius: 0 !important;
+  }
+
+  /* Utilitaires réutilisables */
+  .app-page {
+    min-height: 100dvh;
+    background: var(--app-bg);
+    color: var(--app-text);
+  }
+
+  .app-surface {
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    box-shadow: var(--app-shadow-sm);
+  }
+
+  .app-surface--elevated {
+    background: var(--app-surface-elevated);
+    box-shadow: var(--app-shadow-md);
+  }
+
+  .app-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-4);
+  }
+
+  .app-stack--tight {
+    gap: var(--app-space-3);
+  }
+
+  .app-muted {
+    color: var(--app-text-muted);
+  }
+
+  .app-title {
+    margin: 0;
+    font-family: var(--app-font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--app-text);
+  }
+
+  .app-subtitle {
+    margin: 0;
+    color: var(--app-text-muted);
+    line-height: 1.55;
+  }
+}

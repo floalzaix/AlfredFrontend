@@ -12,20 +12,22 @@ src/app/
     guards/             # Route guards (e.g. authGuard)
     interceptors/       # HTTP interceptors (token, errors)
     models/             # Shared domain models + Zod schemas (User, ApiError, …)
-    services/           # Cross-cutting services (AsyncHttpClient, …)
+    services/           # Cross-cutting services (AsyncHttpClient, ThemeService, …)
+    theme/              # PrimeNG preset (AlfredPreset) — design tokens only
   features/<name>/      # Business feature: service, DTOs, feature components
   shared/
     pages/<name>/       # Route-level pages (composition only)
-    components/         # Reusable UI components shared across features
+    components/         # Reusable UI (theme-toggle, …)
   app.routes.ts         # Routes point to shared/pages only
   app.config.ts         # Providers, interceptors, PrimeNG, ErrorHandler
+src/styles.css          # CSS variables --app-*, utilitaires, overrides PrimeNG
 ```
 
 ### Layer responsibilities
 
 | Layer | Role | Must NOT |
 | --- | --- | --- |
-| `core/` | Guards, interceptors, shared models, HTTP client, global error handling | Feature UI, feature-specific business screens |
+| `core/` | Guards, interceptors, shared models, HTTP client, theme preset/service, global error handling | Feature UI, feature-specific business screens |
 | `features/<name>/` | Feature service, DTOs/Zod schemas, feature components | Be registered directly as route `component` |
 | `shared/pages/` | Thin page shells that compose feature and/or shared components | Contain business logic, HTTP calls, or form submit logic |
 | `shared/components/` | Reusable presentational / interactive UI used by several features or pages | Own feature-specific API calls (prefer feature services) |
@@ -99,10 +101,63 @@ Use the same section titles when they fit (`Enums`, `Forms`, `Constructors`, `Fi
 
 - **Must use [PrimeNG](https://primeng.org/) for UI components** (buttons, inputs, labels, toasts, tables, dialogs, menus, etc.).
 - Do not reinvent equivalent controls with raw HTML/CSS when a PrimeNG component exists.
-- Import only the PrimeNG modules/components you need (same pattern as auth: `ToastModule`, `ButtonModule`, `FloatLabelModule`, …).
-- Theme is already configured via `providePrimeNG` in `app.config.ts` (Aura) — do not add a second UI kit (Material, Bootstrap, etc.).
+- Import only the PrimeNG modules/components you need (same pattern as auth: `ToastModule`, `ButtonModule`, `FloatLabelModule`, `SelectButton`, `ToggleSwitch`, …).
+- Theme is configured via `providePrimeNG` + **`AlfredPreset`** (`core/theme/alfred.preset.ts`, based on Aura) — do not add a second UI kit (Material, Bootstrap, etc.).
 - Documentation: https://primeng.org/ — check the component API before inventing props or markup.
-- Prefer components already used in the project when several options fit (Toast, Button, FloatLabel, …).
+- Prefer components already used in the project when several options fit (Toast, Button, FloatLabel, SelectButton, ToggleSwitch, …).
+
+### Visual design & theming (mandatory)
+
+Direction: **bleu corporate, moderne, minimaliste, pro**. Inspiré d’un look consulting (navy / steel blue / accents bleus).
+
+#### Geometry
+
+- **No border-radius** — angles stricts à **90°** partout (cards, buttons, inputs, dialogs, toast, toggles, etc.).
+- Enforce via design tokens in `AlfredPreset` (`primitive.borderRadius.* = "0"`) **and** global CSS overrides in `styles.css` (PrimeNG sometimes ignores tokens on nested parts).
+
+#### Colors & surfaces
+
+- Primary palette: **blue** (tokens `{blue.*}` in the preset).
+- Light: surfaces slate/white ; Dark: navy (`#0b1628` / `#060d18` family).
+- App CSS variables live in `src/styles.css` (`--app-bg`, `--app-surface`, `--app-text`, `--app-primary`, `--app-border`, `--app-hero-*`, …).
+- Prefer these `--app-*` variables (and PrimeNG `var(--p-*)`) over hard-coded hex in feature CSS, except when fixing contrast on a known fragile component.
+
+#### Dark mode (PrimeNG official API)
+
+- `darkModeSelector: ".app-dark"` in `app.config.ts`.
+- Toggle class on `<html>` via `ThemeService` (`core/services/theme.service.ts`) — persist in `localStorage` (`alfred-theme`), fall back to `prefers-color-scheme`.
+- UI control: `shared/components/theme-toggle` (`p-toggleswitch`), fixed **bottom-left**, mounted from `App`.
+- Prefer `(onChange)` on `p-toggleswitch` over relying only on `ngModelChange` when syncing with signals.
+- Do **not** invent a parallel dark-mode system (`usePreset` swap, duplicate CSS themes, etc.).
+
+#### Styling PrimeNG correctly (order of preference)
+
+1. **Design tokens** in `AlfredPreset` (`definePreset`) — primary, radius, component tokens.
+2. **Global overrides** in `src/styles.css` (`@layer app`) when nested PrimeNG parts ignore tokens (common for `ToggleButton` content inside `SelectButton`, `ToggleSwitch` slider/handle, etc.).
+3. **Component-scoped CSS** for layout only (spacing, page composition) — not for re-skinning the whole kit.
+
+When a PrimeNG control looks wrong (radius, washed colors, invisible label):
+
+- Inspect the **inner** DOM (e.g. `.p-togglebutton-content`, `.p-togglebutton-label`) — styles on the host alone often fail.
+- Override host **and** inner parts; verify **light and dark**.
+- Keep `border-radius: 0` on new overrides.
+
+#### Reusable layout utilities (`styles.css`)
+
+Use existing classes instead of reinventing:
+
+| Class | Role |
+| --- | --- |
+| `.app-page` | Full-height page shell |
+| `.app-surface` / `.app-surface--elevated` | Sharp panels with border/shadow |
+| `.app-stack` / `.app-stack--tight` | Vertical flex gap |
+| `.app-title` / `.app-subtitle` / `.app-muted` | Typography helpers |
+
+#### Typography
+
+- UI body/titles: **Manrope** (loaded in `index.html`).
+- Brand wordmark: **Syne** via `--app-font-brand` — larger, uppercase, letters spread with flex `space-between` (not tiny tracked Inter-like labels).
+- Do not default to Inter / Roboto / system stacks for branded surfaces.
 
 ### Components
 
@@ -110,7 +165,7 @@ Use the same section titles when they fit (`Enums`, `Forms`, `Constructors`, `Fi
 - Use `input()`, `output()`, `model()` (not decorator-based inputs/outputs)
 - Prefer inline templates only for very small components; otherwise external `.html` / `.css` next to the TS file
 - Feature component selectors follow existing pattern (e.g. `app-auth-component`); page selectors use `app-<name>-page`
-- Build feature/shared UI on top of PrimeNG primitives; custom CSS is for layout/branding only
+- Build feature/shared UI on top of PrimeNG primitives; custom CSS is for layout/branding only — **respect zero radius and `--app-*` tokens**
 
 ### State
 
@@ -123,6 +178,7 @@ Use the same section titles when they fit (`Enums`, `Forms`, `Constructors`, `Fi
 
 - Must pass AXE checks
 - Must meet WCAG AA (focus, contrast, ARIA)
+- **Contrast**: verify both themes. Checked `SelectButton` uses ice blue (`#d9e4f5`) + navy text (`#0b1f3a`) — not washed primary-on-white nor low-contrast white-on-light-blue.
 
 ---
 
@@ -212,6 +268,9 @@ Do not invent a parallel “isLoggedIn” flag that bypasses `getUser()` / token
 7. Current user → `AuthService.getUser()` only
 8. Match section comments and double-quoted strings
 9. UI controls via PrimeNG — https://primeng.org/
+10. Visual: **0 radius**, blue minimalist look, `--app-*` / `AlfredPreset`; check PrimeNG **inner** parts + **light/dark** contrast
+11. Dark mode only via `ThemeService` + class `.app-dark` (do not fork theming)
 
 Do not invent parallel folders (`pages/` at feature root, `views/`, `containers/`, etc.) unless the user explicitly requests a migration.
 Do not add another UI component library alongside PrimeNG.
+Do not reintroduce rounded corners, purple/indigo default AI themes, or a second dark-mode mechanism.

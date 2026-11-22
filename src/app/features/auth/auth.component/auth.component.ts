@@ -1,24 +1,36 @@
-import { Component, inject, signal } from '@angular/core';
-import { ToastModule } from 'primeng/toast';
-import { MessageService } from 'primeng/api';
+import { Component, inject, signal } from "@angular/core";
+import { ToastModule } from "primeng/toast";
+import { MessageService } from "primeng/api";
 import {
   FormControl,
   FormGroup,
+  FormsModule,
   ReactiveFormsModule,
-  Validators
-} from '@angular/forms';
-import { FloatLabelModule } from 'primeng/floatlabel';
-import { ButtonModule } from 'primeng/button';
-import { AuthService } from '../auth.service';
-import { ApiError } from '../../../core/models/error';
+  Validators,
+} from "@angular/forms";
+import { FloatLabelModule } from "primeng/floatlabel";
+import { ButtonModule } from "primeng/button";
+import { InputTextModule } from "primeng/inputtext";
+import { SelectButton } from "primeng/selectbutton";
+import { AuthService } from "../auth.service";
+import { ApiError } from "../../../core/models/error";
 
 //
 //   Enums
 //
 
 enum AuthState {
-  LOGIN = 'login',
-  REGISTER = 'register'
+  LOGIN = "login",
+  REGISTER = "register",
+}
+
+//
+//   Interfaces
+//
+
+interface AuthModeOption {
+  label: string;
+  value: AuthState;
 }
 
 //
@@ -28,19 +40,22 @@ enum AuthState {
 @Component({
   imports: [
     ToastModule,
+    FormsModule,
     ReactiveFormsModule,
     FloatLabelModule,
-    ButtonModule
+    ButtonModule,
+    InputTextModule,
+    SelectButton,
   ],
-  selector: 'app-auth-component',
-  styleUrl: './auth.component.css',
-  templateUrl: './auth.component.html',
+  selector: "app-auth-component",
+  styleUrl: "./auth.component.css",
+  templateUrl: "./auth.component.html",
 })
 export class AuthComponent {
   AuthState = AuthState;
 
   //
-  //   Interface
+  //   Fields
   //
 
   private readonly toastService = inject(MessageService);
@@ -50,41 +65,50 @@ export class AuthComponent {
   //   State
   //
 
-  private readonly state = signal<AuthState>(AuthState.REGISTER);
+  readonly state = signal<AuthState>(AuthState.LOGIN);
+
+  readonly authModes: AuthModeOption[] = [
+    { label: "Connexion", value: AuthState.LOGIN },
+    { label: "Inscription", value: AuthState.REGISTER },
+  ];
 
   //
   //   Forms
   //
 
-  private readonly loginForm: FormGroup = new FormGroup({
-    email: new FormControl('', [Validators.required, Validators.email]),
-    password: new FormControl('', [Validators.required]),
+  readonly loginForm: FormGroup = new FormGroup({
+    email: new FormControl("", [Validators.required, Validators.email]),
+    password: new FormControl("", [Validators.required]),
   });
 
-  private readonly registerForm: FormGroup = new FormGroup({
-    username: new FormControl('', [Validators.required]),
-    email: new FormControl('', [Validators.required, Validators.email]),
-    password: new FormControl('', [Validators.required]),
-    confirmPassword: new FormControl('', [Validators.required]),
+  readonly registerForm: FormGroup = new FormGroup({
+    username: new FormControl("", [Validators.required]),
+    email: new FormControl("", [Validators.required, Validators.email]),
+    password: new FormControl("", [Validators.required]),
+    confirmPassword: new FormControl("", [Validators.required]),
   });
 
   //
   //   Methods
   //
 
-  public login() {
+  public onAuthModeChange(value: AuthState): void {
+    this.state.set(value);
+  }
+
+  public login(): void {
     this.authService.login(this.loginForm.value).subscribe({
       next: () => {
         this.toastService.add({
-          severity: 'success',
-          summary: 'Connexion réussie',
-          detail: 'Vous êtes maintenant connecté.',
+          severity: "success",
+          summary: "Connexion réussie",
+          detail: "Vous êtes maintenant connecté.",
           life: 3000,
         });
       },
       error: (error: ApiError) => {
         this.toastService.add({
-          severity: 'error',
+          severity: "error",
           summary: error.title,
           detail: error.detail,
           life: 10000,
@@ -93,18 +117,18 @@ export class AuthComponent {
     });
   }
 
-  public register() {
+  public register(): void {
     this.authService.register(this.registerForm.value).subscribe({
       next: () => {
         this.toastService.add({
-          severity: 'success',
-          summary: 'Inscription réussie',
-          detail: 'Vous êtes maintenant inscrit.',
+          severity: "success",
+          summary: "Inscription réussie",
+          detail: "Vous êtes maintenant inscrit.",
         });
       },
       error: (error: ApiError) => {
         this.toastService.add({
-          severity: 'error',
+          severity: "error",
           summary: error.title,
           detail: error.detail,
           life: 10000,

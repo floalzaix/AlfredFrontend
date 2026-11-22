@@ -1,0 +1,59 @@
+:host {
+  display: block;
+  width: min(100%, 26rem);
+}
+
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-5);
+  padding: clamp(1.5rem, 4vw, 2.25rem);
+  background: var(--app-surface-elevated);
+}
+
+.auth-card__header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+.auth-card__brand {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  width: 100%;
+  margin: 0;
+  font-family: var(--app-font-brand);
+  font-size: clamp(1.4rem, 4.2vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--app-primary);
+}
+
+.auth-card__subtitle {
+  margin: var(--app-space-5) 0 0;
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.auth-card__modes {
+  width: 100%;
+}
+
+.auth-form {
+  width: 100%;
+}
+
+:host ::ng-deep .auth-form__submit {
+  margin-top: var(--app-space-2);
+}
+
+:host ::ng-deep .p-floatlabel {
+  display: block;
+}
+
+:host ::ng-deep .p-floatlabel .p-inputtext {
+  width: 100%;
+}

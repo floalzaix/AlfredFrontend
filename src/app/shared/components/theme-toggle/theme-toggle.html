@@ -1,0 +1,10 @@
+<div class="theme-toggle" aria-label="Basculer le thème">
+  <span class="theme-toggle__label" aria-hidden="true">Clair</span>
+  <p-toggleswitch
+    inputId="theme-dark-switch"
+    [ngModel]="isDark()"
+    (onChange)="onDarkModeChange($event.checked)"
+    [ariaLabel]="'Passer en thème sombre'"
+  />
+  <span class="theme-toggle__label" aria-hidden="true">Sombre</span>
+</div>
