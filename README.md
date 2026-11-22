@@ -1,59 +1,106 @@
-# AlfredFrontend
+# Alfred Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
+Application web Angular du projet Alfred. Interface utilisateur connectée à l’API backend, avec authentification, gestion d’erreurs centralisée et architecture par features.
 
-## Development server
+Stack principale : **Angular 22**, **PrimeNG**, **RxJS**, **Zod**.
 
-To start a local development server, run:
+---
 
-```bash
-ng serve
-```
+## Prérequis
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Node.js (version compatible avec Angular 22)
+- npm
+- Backend Alfred accessible (URL de développement : voir `src/environments/environment.development.ts`)
 
-## Code scaffolding
+---
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Installation
 
 ```bash
-ng generate --help
+npm install
 ```
 
-## Building
+---
 
-To build the project run:
+## Démarrage
 
 ```bash
-ng build
+npm start
+# équivalent : ng serve
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Ouvrir [http://localhost:8080/](http://localhost:8080/). L’application se recharge à chaque modification des sources. Le port **8080** est fixé dans `angular.json` (aligné avec le CORS backend).
 
-## Running unit tests
+---
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Scripts disponibles
 
-```bash
-ng test
+| Script | Description |
+| --- | --- |
+| `npm start` | Serveur de développement |
+| `npm run build` | Build de production (`dist/`) |
+| `npm run watch` | Build en mode watch (configuration development) |
+| `npm test` | Tests unitaires |
+
+Détail des commandes CLI (`ng generate`, guards, etc.) : [documentation/COMMANDS.md](./documentation/COMMANDS.md).
+
+---
+
+## Architecture
+
+```
+src/app/
+  core/                 Infrastructure (guards, interceptors, modèles, HTTP)
+  features/             Fonctionnalités métier (services, DTOs, composants)
+  shared/
+    pages/              Pages routables (composition de composants)
+    components/         Composants UI réutilisables
+  app.routes.ts         Déclaration des routes (vers les pages)
+  app.config.ts         Providers globaux
 ```
 
-## Running end-to-end tests
+Principes :
 
-For end-to-end (e2e) testing, run:
+- Les **routes** ciblent des pages dans `shared/pages/`.
+- Les pages **composent** des composants issus des features ou de `shared/components/`.
+- L’UI s’appuie sur **[PrimeNG](https://primeng.org/)** (pas d’autre kit de composants).
+- Les appels API passent par `AsyncHttpClient`, avec validation Zod.
+- L’utilisateur courant est récupéré via `AuthService.getUser()`.
+- Les erreurs HTTP sont transformées en `ApiError` / `ValidationError` et affichées via toasts PrimeNG.
+- Les pages privées utilisent `authGuard` ; les pages publiques (ex. auth) n’en ont pas.
 
-```bash
-ng e2e
-```
+Guide pour ajouter une feature : [documentation/HOW_TO_ADD_A_FEATURE.md](./documentation/HOW_TO_ADD_A_FEATURE.md).
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+---
 
-## Additional Resources
+## Environnements
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+| Fichier | Usage |
+| --- | --- |
+| `src/environments/environment.development.ts` | Développement local |
+| `src/environments/environment.ts` | Production |
+
+Configurer `apiBaseUrl` selon l’environnement cible.
+
+Développement actuel : `http://localhost:5050/api` (voir
+`environment.development.ts`). Le backend doit autoriser l’origine
+`http://localhost:8080` (CORS).
+
+---
+
+## Documentation
+
+| Document | Public |
+| --- | --- |
+| [documentation/HOW_TO_ADD_A_FEATURE.md](./documentation/HOW_TO_ADD_A_FEATURE.md) | Développeurs — ajouter une feature |
+| [documentation/COMMANDS.md](./documentation/COMMANDS.md) | Développeurs — commandes npm / Angular CLI |
+| [AGENTS.md](./AGENTS.md) | Agents IA — conventions et architecture à respecter |
+
+---
+
+## Ressources
+
+- [Angular CLI](https://angular.dev/tools/cli)
+- [Angular](https://angular.dev/)
+- [PrimeNG — documentation](https://primeng.org/)
+- [Zod](https://zod.dev/)
