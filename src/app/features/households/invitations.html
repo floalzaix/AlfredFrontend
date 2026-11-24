@@ -1,0 +1,30 @@
+<p-toast />
+<main class="app-page">
+  <header><span>Alfred</span><h1>Invitations aux foyers</h1></header>
+  <div class="panels">
+    <section class="app-surface">
+      <h2>Rejoindre un foyer</h2>
+      <p class="app-muted" id="code-help">Saisissez les 16 caractères transmis par un administrateur.</p>
+      <form (submit)="$event.preventDefault(); join()">
+        <label for="invite-code">Code d’invitation</label>
+        <input id="invite-code" pInputText [formControl]="code" maxlength="16" autocomplete="off"
+          spellcheck="false" aria-describedby="code-help" [readOnly]="joining()" (input)="joined.set(false)" />
+        <p-button type="submit" label="Rejoindre le foyer" [disabled]="code.invalid || joining()" [loading]="joining()" />
+      </form>
+      <div role="status">@if (joined()) { <p>Vous avez rejoint le foyer.</p> }</div>
+    </section>
+    <section class="app-surface">
+      <h2>Inviter un membre</h2>
+      <p class="app-muted" id="household-help">Indiquez l’identifiant du foyer que vous administrez pour obtenir son code.</p>
+      <form (submit)="$event.preventDefault(); generate()">
+        <label for="household-id">Identifiant du foyer</label>
+        <input id="household-id" pInputText [formControl]="household" autocomplete="off" spellcheck="false"
+          aria-describedby="household-help" [readOnly]="generating()" (input)="generatedCode.set('')" />
+        <p-button type="submit" label="Générer le code" [disabled]="household.invalid || generating()" [loading]="generating()" />
+      </form>
+      <div role="status">@if (generatedCode()) {
+        <p>Code à partager</p><strong class="share-code">{{ generatedCode() }}</strong>
+      }</div>
+    </section>
+  </div>
+</main>

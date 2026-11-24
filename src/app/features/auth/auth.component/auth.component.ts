@@ -1,4 +1,5 @@
 import { Component, inject, signal } from "@angular/core";
+import { Router } from "@angular/router";
 import { ToastModule } from "primeng/toast";
 import { MessageService } from "primeng/api";
 import {
@@ -60,6 +61,7 @@ export class AuthComponent {
 
   private readonly toastService = inject(MessageService);
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
   //
   //   State
@@ -98,14 +100,7 @@ export class AuthComponent {
 
   public login(): void {
     this.authService.login(this.loginForm.value).subscribe({
-      next: () => {
-        this.toastService.add({
-          severity: "success",
-          summary: "Connexion réussie",
-          detail: "Vous êtes maintenant connecté.",
-          life: 3000,
-        });
-      },
+      next: () => void this.router.navigateByUrl("/foyers"),
       error: (error: ApiError) => {
         this.toastService.add({
           severity: "error",
@@ -119,13 +114,7 @@ export class AuthComponent {
 
   public register(): void {
     this.authService.register(this.registerForm.value).subscribe({
-      next: () => {
-        this.toastService.add({
-          severity: "success",
-          summary: "Inscription réussie",
-          detail: "Vous êtes maintenant inscrit.",
-        });
-      },
+      next: () => void this.router.navigateByUrl("/foyers"),
       error: (error: ApiError) => {
         this.toastService.add({
           severity: "error",
