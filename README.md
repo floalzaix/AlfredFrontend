@@ -8,7 +8,7 @@ Stack principale : **Angular 22**, **PrimeNG**, **RxJS**, **Zod**.
 
 ## Prérequis
 
-- Node.js (version compatible avec Angular 22)
+- Node.js 22 (22.22.3 minimum), 24 (24.15.0 minimum) ou 26+
 - npm
 - Backend Alfred accessible (URL de développement : voir `src/environments/environment.development.ts`)
 
@@ -22,11 +22,23 @@ npm install
 
 ---
 
-## Démarrage
+## Démarrer le back et le front
 
-```bash
-npm start
-# équivalent : ng serve
+Ouvrir deux terminaux dans le dossier parent `Infra` et les laisser ouverts. Au premier lancement, suivre la configuration de PostgreSQL et de la clé JWT dans le [README du backend](../AlfredBackend/README.md).
+
+**Terminal 1 — PostgreSQL et API**
+
+```powershell
+cd AlfredBackend
+docker start alfred-db
+dotnet run --project backend.api --launch-profile http
+```
+
+**Terminal 2 — interface Angular** (après l’installation des dépendances)
+
+```powershell
+cd AlfredFrontend
+npm.cmd start
 ```
 
 Ouvrir [http://localhost:8080/](http://localhost:8080/). L’application se recharge à chaque modification des sources. Le port **8080** est fixé dans `angular.json` (aligné avec le CORS backend).
