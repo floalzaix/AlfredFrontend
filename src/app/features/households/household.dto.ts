@@ -12,5 +12,15 @@ export const HouseholdResponseSchema = z.object({
   role: z.literal("Admin"),
 });
 
+export const HouseholdListItemSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  createdAt: z.string(),
+  role: z.enum(["Admin", "Member"]),
+});
+
+export const HouseholdListSchema = z.array(HouseholdListItemSchema);
+
 export type CreateHouseholdRequest = z.infer<typeof CreateHouseholdRequestSchema>;
 export type HouseholdResponse = z.infer<typeof HouseholdResponseSchema>;
+export type HouseholdListItem = z.infer<typeof HouseholdListItemSchema>;

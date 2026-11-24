@@ -1,8 +1,8 @@
 import { Component } from "@angular/core";
-import { CreateHouseholdComponent } from "../../../features/households/create-household.component/create-household.component";
+import { HouseholdListComponent } from "../../../features/households/household-list.component/household-list.component";
 
 @Component({
-  imports: [CreateHouseholdComponent],
+  imports: [HouseholdListComponent],
   selector: "app-households-page",
   styleUrl: "./households.css",
   templateUrl: "./households.html",

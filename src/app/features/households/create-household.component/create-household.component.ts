@@ -1,4 +1,4 @@
-import { Component, inject, signal } from "@angular/core";
+import { Component, inject, output, signal } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { ButtonModule } from "primeng/button";
 import { FloatLabelModule } from "primeng/floatlabel";
@@ -19,6 +19,7 @@ export class CreateHouseholdComponent {
   private readonly householdsService = inject(HouseholdsService);
   private readonly toastService = inject(MessageService);
 
+  readonly householdCreated = output<HouseholdResponse>();
   readonly isSubmitting = signal(false);
   readonly createdHousehold = signal<HouseholdResponse | null>(null);
 
@@ -41,6 +42,7 @@ export class CreateHouseholdComponent {
     this.householdsService.createHousehold({ name }).subscribe({
       next: (household) => {
         this.createdHousehold.set(household);
+        this.householdCreated.emit(household);
         this.form.reset({ name: "" });
         this.toastService.add({
           severity: "success",
