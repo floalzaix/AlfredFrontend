@@ -60,10 +60,19 @@
             </div>
             <footer class="household-card__footer">
               <span><i class="pi pi-shield" aria-hidden="true"></i> {{ household.role === "Admin" ? "Gestion complète" : "Accès membre" }}</span>
-              <p-button [label]="selectedHousehold() === household.id ? 'Sélectionné' : 'Sélectionner'"
-                [icon]="selectedHousehold() === household.id ? 'pi pi-check' : 'pi pi-arrow-right'"
-                iconPos="right" [text]="true" (onClick)="selectHousehold(household.id)"
-                [attr.aria-label]="'Sélectionner le foyer ' + household.name" />
+              <div class="household-card__actions">
+                <p-button [label]="selectedHousehold() === household.id ? 'Sélectionné' : 'Sélectionner'"
+                  [icon]="selectedHousehold() === household.id ? 'pi pi-check' : 'pi pi-arrow-right'"
+                  iconPos="right" [text]="true" (onClick)="selectHousehold(household.id)"
+                  [attr.aria-label]="'Sélectionner le foyer ' + household.name" />
+                @if (household.role === "Admin") {
+                  <p-button label="Supprimer" icon="pi pi-trash" severity="danger" [text]="true"
+                    [loading]="deletingHouseholdId() === household.id"
+                    [disabled]="deletingHouseholdId() !== null"
+                    (onClick)="deleteHousehold(household)"
+                    [attr.aria-label]="'Supprimer le foyer ' + household.name" />
+                }
+              </div>
             </footer>
           </article>
         }

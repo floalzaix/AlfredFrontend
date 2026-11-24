@@ -23,6 +23,7 @@ export class HouseholdListComponent implements OnInit {
   readonly selectedHousehold = signal<string | null>(null);
   readonly isLoading = signal(true);
   readonly hasLoaded = signal(false);
+  readonly deletingHouseholdId = signal<string | null>(null);
 
   ngOnInit(): void {
     this.loadHouseholds();
@@ -52,7 +53,47 @@ export class HouseholdListComponent implements OnInit {
   public selectHousehold(householdId: string): void {
     this.selectedHousehold.set(householdId);
   }
-  
+
+  public deleteHousehold(household: HouseholdListItem): void {
+    if (household.role !== "Admin" || this.deletingHouseholdId() !== null) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Voulez-vous vraiment supprimer le foyer « ${household.name} » ? Cette action est définitive.`,
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.deletingHouseholdId.set(household.id);
+    this.householdsService.deleteHousehold(household.id).subscribe({
+      next: () => {
+        if (this.selectedHousehold() === household.id) {
+          this.selectedHousehold.set(null);
+        }
+        this.toastService.add({
+          severity: "success",
+          summary: "Foyer supprimé",
+          detail: `Le foyer « ${household.name} » a été supprimé.`,
+          life: 5000,
+        });
+        this.deletingHouseholdId.set(null);
+        this.loadHouseholds();
+      },
+      error: (error: ApiError) => {
+        this.deletingHouseholdId.set(null);
+        this.toastService.add({
+          severity: "error",
+          summary: error.title,
+          detail: error.detail,
+          life: 10000,
+        });
+      },
+    });
+  }
+
   public onHouseholdCreated(): void {
     this.loadHouseholds();
   }
