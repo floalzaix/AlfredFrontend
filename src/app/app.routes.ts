@@ -1,13 +1,10 @@
-import { Routes } from '@angular/router';
-import { AuthPage } from './shared/pages/auth/auth';
+import { Routes } from "@angular/router";
+import { authGuard } from "./core/guards/auth-guard";
+import { AuthPage } from "./shared/pages/auth/auth";
+import { HouseholdsPage } from "./shared/pages/households/households";
 
 export const routes: Routes = [
-    {
-        path: 'auth',
-        component: AuthPage
-    },
-    {
-        path: '**',
-        redirectTo: 'auth'
-    }
+  { path: "auth", component: AuthPage },
+  { path: "households", component: HouseholdsPage, canActivate: [authGuard] },
+  { path: "**", redirectTo: "auth" },
 ];

@@ -1,0 +1,11 @@
+.households-page {
+  display: grid;
+  place-items: center;
+  padding: var(--app-space-6) var(--app-space-4);
+}
+
+.households-page__content {
+  display: grid;
+  place-items: center;
+  width: 100%;
+}

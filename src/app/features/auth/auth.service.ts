@@ -1,11 +1,11 @@
-import { inject, Service } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { AsyncHttpClient } from '../../core/services/async-http-client';
 import { map, Observable, throwError } from 'rxjs';
 import { User, UserSchema } from '../../core/models/user';
 import { LoginDto, LoginDtoSchema } from './login.dto';
 import { ApiError } from '../../core/models/error';
 
-@Service()
+@Injectable({ providedIn: "root" })
 export class AuthService {
     //
     //   Interfaces

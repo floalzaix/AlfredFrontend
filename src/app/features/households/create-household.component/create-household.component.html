@@ -1,0 +1,40 @@
+<p-toast />
+
+<section class="household-create app-surface app-surface--elevated" aria-labelledby="household-create-title">
+  <header class="household-create__header">
+    <p class="household-create__eyebrow">ALFRED / GESTION DES FOYERS</p>
+    <h1 id="household-create-title" class="app-title">Créer un foyer</h1>
+    <p class="app-muted">Regroupez vos pièces et vos appareils dans un même espace domotique.</p>
+  </header>
+
+  <form class="household-create__form app-stack" [formGroup]="form" (ngSubmit)="createHousehold()">
+    <p-floatlabel variant="on">
+      <input pInputText id="household-name" type="text" formControlName="name" maxlength="100" autocomplete="off"
+        [attr.aria-invalid]="form.controls.name.invalid && form.controls.name.touched"
+        aria-describedby="household-name-help household-name-error" />
+      <label for="household-name">Nom du foyer</label>
+    </p-floatlabel>
+
+    <small id="household-name-help" class="app-muted">100 caractères maximum.</small>
+
+    @if (form.controls.name.touched && form.controls.name.invalid) {
+      <small id="household-name-error" class="household-create__error" role="alert">
+        @if (form.controls.name.hasError("required") || form.controls.name.hasError("pattern")) {
+          Le nom du foyer est obligatoire.
+        } @else if (form.controls.name.hasError("maxlength")) {
+          Le nom ne doit pas dépasser 100 caractères.
+        }
+      </small>
+    }
+
+    <p-button type="submit" label="Créer le foyer" icon="pi pi-plus" [fluid]="true"
+      [loading]="isSubmitting()" [disabled]="isSubmitting()" />
+  </form>
+
+  @if (createdHousehold(); as household) {
+    <div class="household-create__success" role="status">
+      <strong>{{ household.name }}</strong>
+      <span>Vous êtes administrateur de ce foyer.</span>
+    </div>
+  }
+</section>
