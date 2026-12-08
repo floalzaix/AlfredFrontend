@@ -78,9 +78,11 @@ export class AsyncHttpClient {
     )
   }
 
-  public delete<T>(endpoint: string): Observable<T> {
+  // The optional body is used by DELETE /auth/me (password confirmation).
+  public delete<T>(endpoint: string, json?: Record<string, any>): Observable<T> {
     return this.http_client.delete<T>(
-      this.prepareUrl(endpoint)
+      this.prepareUrl(endpoint),
+      { body: json }
     );
   }
 
