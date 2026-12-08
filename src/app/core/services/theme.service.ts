@@ -1,5 +1,5 @@
 import { DOCUMENT } from "@angular/common";
-import { effect, inject, Injectable, signal } from "@angular/core";
+import { effect, inject, Service, signal } from "@angular/core";
 
 //
 //   Constants
@@ -14,7 +14,7 @@ type ThemeMode = "light" | "dark";
 //   Service
 //
 
-@Injectable({ providedIn: "root" })
+@Service()
 export class ThemeService {
   //
   //   Fields

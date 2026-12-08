@@ -1,4 +1,4 @@
-import { inject, Injectable } from "@angular/core";
+import { inject, Service } from "@angular/core";
 import { map, Observable } from "rxjs";
 import { AsyncHttpClient } from "../../core/services/async-http-client";
 import {
@@ -16,7 +16,7 @@ import {
  * Every member can list the rooms; only a household admin can
  * create, rename or delete one (the API answers 403 otherwise).
  */
-@Injectable({ providedIn: "root" })
+@Service()
 export class RoomsService {
   //
   //   Interfaces

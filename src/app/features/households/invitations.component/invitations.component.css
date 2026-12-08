@@ -1,0 +1,67 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.household-invitations {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-5);
+  margin-top: var(--app-space-7);
+  padding-bottom: var(--app-space-7);
+}
+
+.household-invitations__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-2);
+}
+
+.household-invitations__eyebrow {
+  margin: 0;
+  color: var(--app-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.household-invitations__header .app-title,
+.household-invitations__header .app-muted {
+  margin: 0;
+}
+
+.household-invitations__panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--app-space-5);
+}
+
+.household-invitations__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-3);
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.household-invitations__panel h3 {
+  margin: 0;
+  color: var(--app-text);
+}
+
+.household-invitations__panel .app-muted {
+  margin: 0;
+}
+
+.household-invitations__success {
+  margin: 0;
+  color: var(--app-primary);
+  font-weight: 600;
+}
+
+.household-invitations__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
+  user-select: all;
+  color: var(--app-text);
+}

@@ -1,4 +1,4 @@
-import { inject, Injectable } from "@angular/core";
+import { inject, Service } from "@angular/core";
 import { map, Observable } from "rxjs";
 import { AsyncHttpClient } from "../../core/services/async-http-client";
 import {
@@ -12,7 +12,7 @@ import {
   UpdateHouseholdRequestSchema,
 } from "./household.dto";
 
-@Injectable({ providedIn: "root" })
+@Service()
 export class HouseholdsService {
   private readonly httpClient = inject(AsyncHttpClient);
 

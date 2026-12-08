@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 // /auth/me renvoie l'identité publique de l'utilisateur.
 // Ne jamais attendre ni stocker le mot de passe dans le modèle frontend.

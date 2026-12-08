@@ -12,5 +12,6 @@ export const routes: Routes = [
     component: HouseholdDetailPage,
     canActivate: [authGuard],
   },
+  { path: "", pathMatch: "full", redirectTo: "households" },
   { path: "**", redirectTo: "auth" },
 ];

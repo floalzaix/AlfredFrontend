@@ -1,1 +1,10 @@
-:host { display:block; width:100%; }
+:host {
+  display: block;
+  width: 100%;
+}
+
+.households-page__invitations {
+  width: min(100%, 76rem);
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 3rem);
+}
