@@ -15,7 +15,7 @@
 
 <p-dialog header="Supprimer mon compte" [modal]="true" [visible]="isDialogVisible()"
   (visibleChange)="isDialogVisible.set($event)" [draggable]="false" [style]="{ width: 'min(32rem, 92vw)' }">
-  <form class="account-section__form" (ngSubmit)="deleteAccount()">
+  <form class="account-section__form" (submit)="$event.preventDefault(); deleteAccount()">
     <p>Saisissez votre mot de passe pour confirmer la suppression définitive de votre compte.</p>
 
     <p-floatlabel variant="on">

@@ -40,7 +40,7 @@
               : "Tous les appareils du foyer sont déjà dans cette pièce." }}
           </p>
         } @else {
-          <form class="room-detail__add-form" (ngSubmit)="addDevice()">
+          <form class="room-detail__add-form" (submit)="$event.preventDefault(); addDevice()">
             <p-select [formControl]="deviceToAdd" [options]="addableDevices()" optionLabel="label"
               optionValue="value" placeholder="Choisir un appareil du foyer" ariaLabel="Appareil à ajouter"
               [filter]="addableDevices().length > 6" appendTo="body" />
@@ -94,7 +94,7 @@
 <p-dialog header="Changer de pièce" [modal]="true" [visible]="movingDevice() !== null"
   (visibleChange)="$event || movingDevice.set(null)" [draggable]="false" [style]="{ width: 'min(28rem, 92vw)' }">
   @if (movingDevice(); as device) {
-    <form class="room-detail__move" (ngSubmit)="confirmMove()">
+    <form class="room-detail__move" (submit)="$event.preventDefault(); confirmMove()">
       <p>Dans quelle pièce déplacer « {{ device.name }} » ? Il garde son historique.</p>
       <p-select [formControl]="targetRoom" [options]="otherRooms()" optionLabel="label" optionValue="value"
         placeholder="Choisir une pièce" ariaLabel="Nouvelle pièce" appendTo="body" />

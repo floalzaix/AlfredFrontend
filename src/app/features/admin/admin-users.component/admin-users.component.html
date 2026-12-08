@@ -66,7 +66,7 @@
 <p-dialog header="Suspendre le compte" [modal]="true" [visible]="suspending() !== null"
   (visibleChange)="$event || suspending.set(null)" [draggable]="false" [style]="{ width: 'min(30rem, 94vw)' }">
   @if (suspending(); as user) {
-    <form class="admin__detail" (ngSubmit)="confirmSuspend()">
+    <form class="admin__detail" (submit)="$event.preventDefault(); confirmSuspend()">
       <p>« {{ user.username }} » sera déconnecté immédiatement et ne pourra plus se connecter jusqu'à sa réactivation.</p>
       <label class="admin__field" for="suspension-reason">
         Motif (facultatif, visible dans les journaux)
