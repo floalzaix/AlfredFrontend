@@ -1,5 +1,24 @@
 <p-toast />
 
+<p-dialog header="Quitter le foyer" [visible]="householdToLeave() !== null"
+  (visibleChange)="!$event && householdToLeave.set(null)" [modal]="true"
+  [closable]="false" [closeOnEscape]="leavingHouseholdId() === null"
+  [pt]="{ root: { id: 'leave-household-dialog', 'aria-describedby': 'leave-household-description' } }"
+  [draggable]="false" [style]="{ width: '30rem', maxWidth: 'calc(100vw - 2rem)' }">
+  <p id="leave-household-description">Voulez-vous quitter le foyer « {{ householdToLeave()?.name }} » ? Vous n'aurez plus accès à ses équipements.</p>
+  @if (householdToLeave()?.role === "Admin") {
+    <p>Si vous êtes le dernier administrateur, vous devez promouvoir un autre membre ou supprimer le foyer avant de le quitter.</p>
+  }
+  <ng-template #footer>
+    <p-button label="Annuler" severity="contrast" [outlined]="true"
+      [disabled]="leavingHouseholdId() !== null" (onClick)="householdToLeave.set(null)" />
+    <p-button label="Confirmer le départ" icon="pi pi-sign-out" severity="danger"
+      [dt]="leaveButtonTokens"
+      [loading]="leavingHouseholdId() !== null" [disabled]="leavingHouseholdId() !== null"
+      (onClick)="confirmLeaveHousehold()" />
+  </ng-template>
+</p-dialog>
+
 <main class="households-dashboard app-page">
   <header class="households-dashboard__topbar">
     <div class="households-dashboard__brand">
@@ -32,6 +51,7 @@
         <p class="app-muted">Sélectionnez un foyer pour accéder à ses équipements.</p>
       </div>
       <p-button label="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true"
+        [disabled]="leavingHouseholdId() !== null || deletingHouseholdId() !== null"
         [loading]="isLoading()" (onClick)="loadHouseholds()" />
     </div>
 
@@ -69,10 +89,17 @@
                   [icon]="selectedHousehold() === household.id ? 'pi pi-check' : 'pi pi-arrow-right'"
                   iconPos="right" [text]="true" (onClick)="selectHousehold(household.id)"
                   [attr.aria-label]="'Sélectionner le foyer ' + household.name" />
+                <p-button label="Quitter" icon="pi pi-sign-out" severity="danger" [text]="true"
+                  [dt]="leaveButtonTokens"
+                  [loading]="leavingHouseholdId() === household.id"
+                  [disabled]="leavingHouseholdId() !== null || deletingHouseholdId() !== null"
+                  (onClick)="householdToLeave.set(household)"
+                  [pt]="{ root: { 'aria-controls': 'leave-household-dialog', 'aria-expanded': householdToLeave()?.id === household.id } }"
+                  [ariaLabel]="'Quitter le foyer ' + household.name" />
                 @if (household.role === "Admin") {
                   <p-button label="Supprimer" icon="pi pi-trash" severity="danger" [text]="true"
                     [loading]="deletingHouseholdId() === household.id"
-                    [disabled]="deletingHouseholdId() !== null"
+                    [disabled]="deletingHouseholdId() !== null || leavingHouseholdId() !== null"
                     (onClick)="deleteHousehold(household)"
                     [attr.aria-label]="'Supprimer le foyer ' + household.name" />
                 }

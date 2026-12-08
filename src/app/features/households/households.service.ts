@@ -46,6 +46,10 @@ export class HouseholdsService {
     return this.httpClient.delete<void>(`/households/${householdId}`);
   }
 
+  public leaveHousehold(householdId: string): Observable<void> {
+    return this.httpClient.delete<void>(`/households/${householdId}/members/me`);
+  }
+
   public createHousehold(request: CreateHouseholdRequest): Observable<HouseholdResponse> {
     const payload = CreateHouseholdRequestSchema.parse(request);
     return this.httpClient.post<unknown>({ endpoint: "/households", json: payload }).pipe(
