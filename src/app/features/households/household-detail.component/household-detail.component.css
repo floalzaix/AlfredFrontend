@@ -1,0 +1,30 @@
+:host { display: block; width: 100%; }
+
+.household-detail { width: min(100%, 76rem); margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 4rem; }
+.household-detail__topbar { min-height: 4.5rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--app-border); }
+.household-detail__back { display: inline-flex; align-items: center; gap: var(--app-space-2); color: var(--app-primary); font-weight: 700; text-decoration: none; }
+.household-detail__back:hover { text-decoration: underline; }
+.household-detail__back:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 2px; }
+.household-detail__context,
+.household-detail__eyebrow { margin: 0; color: var(--app-text-muted); font-size: .7rem; font-weight: 700; letter-spacing: .14em; }
+
+.household-detail__intro { display: flex; flex-direction: column; gap: var(--app-space-3); padding: clamp(2.5rem, 6vw, 4.5rem) 0 2.5rem; }
+.household-detail__title-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--app-space-3); }
+.household-detail__title-row h1 { margin: 0; font-size: clamp(2rem, 4vw, 3rem); overflow-wrap: anywhere; }
+.household-detail__rename { display: flex; align-items: center; flex-wrap: wrap; gap: var(--app-space-2); }
+.household-detail__rename input { flex: 1; min-width: min(100%, 16rem); max-width: 32rem; font-size: 1.25rem; }
+.household-detail__error { color: var(--p-red-500); }
+.household-detail__meta { display: flex; align-items: center; gap: var(--app-space-3); font-size: .85rem; }
+
+.household-detail__state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--app-space-2); min-height: 16rem; margin-top: var(--app-space-7); padding: var(--app-space-6); border: 1px dashed var(--app-border); text-align: center; color: var(--app-text-muted); }
+.household-detail__state strong { color: var(--app-text); font-size: 1.1rem; }
+.household-detail__state-icon { font-size: 1.6rem; color: var(--app-primary); }
+
+@media (max-width: 480px) {
+  .household-detail__context { display: none; }
+}
+
+/* Link to the profile (AUTH-05/06/07). */
+.household-detail__profile { display: inline-flex; align-items: center; gap: var(--app-space-2); color: var(--app-primary); font-weight: 700; text-decoration: none; }
+.household-detail__profile:hover { text-decoration: underline; }
+.household-detail__profile:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 2px; }

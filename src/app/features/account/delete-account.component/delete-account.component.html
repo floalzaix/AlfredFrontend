@@ -1,0 +1,43 @@
+<section class="account-section account-section--danger" aria-labelledby="delete-account-title">
+  <header class="account-section__header">
+    <h2 id="delete-account-title">Supprimer mon compte</h2>
+    <p class="app-muted">
+      Vos données personnelles et vos accès aux foyers seront supprimés. Cette action est définitive.
+      Si vous êtes le dernier administrateur d'un foyer, nommez d'abord un autre administrateur ou supprimez ce foyer.
+    </p>
+  </header>
+
+  <div class="account-section__actions">
+    <p-button label="Supprimer mon compte" icon="pi pi-trash" severity="danger" [outlined]="true"
+      (onClick)="openDialog()" />
+  </div>
+</section>
+
+<p-dialog header="Supprimer mon compte" [modal]="true" [visible]="isDialogVisible()"
+  (visibleChange)="isDialogVisible.set($event)" [draggable]="false" [style]="{ width: 'min(32rem, 92vw)' }">
+  <form class="account-section__form" (ngSubmit)="deleteAccount()">
+    <p>Saisissez votre mot de passe pour confirmer la suppression définitive de votre compte.</p>
+
+    <p-floatlabel variant="on">
+      <input pInputText id="delete-account-password" type="password" [formControl]="password"
+        autocomplete="current-password" [attr.aria-invalid]="password.invalid && password.touched"
+        aria-describedby="delete-account-error" />
+      <label for="delete-account-password">Mot de passe</label>
+    </p-floatlabel>
+
+    @if (blockingError(); as message) {
+      <p id="delete-account-error" class="account-section__alert" role="alert">{{ message }}</p>
+    } @else if (password.touched && password.invalid) {
+      <small id="delete-account-error" class="account-section__error" role="alert">
+        Le mot de passe est requis pour confirmer.
+      </small>
+    }
+
+    <div class="account-section__actions">
+      <p-button label="Annuler" severity="secondary" [outlined]="true" [disabled]="isDeleting()"
+        (onClick)="closeDialog()" />
+      <p-button type="submit" label="Supprimer définitivement" icon="pi pi-trash" severity="danger"
+        [loading]="isDeleting()" [disabled]="isDeleting()" />
+    </div>
+  </form>
+</p-dialog>

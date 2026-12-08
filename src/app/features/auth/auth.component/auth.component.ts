@@ -99,15 +99,20 @@ export class AuthComponent {
   }
 
   public login(): void {
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      this.toastService.add({
+        severity: "warn",
+        summary: "Formulaire incomplet",
+        detail: "Saisissez une adresse email valide et votre mot de passe.",
+        life: 5000,
+      });
+      return;
+    }
+
     this.authService.login(this.loginForm.value).subscribe({
       next: () => {
-        void this.router.navigate(["/homes"]);
-        this.toastService.add({
-          severity: "success",
-          summary: "Connexion réussie",
-          detail: "Vous êtes maintenant connecté.",
-          life: 3000,
-        });
+        void this.router.navigateByUrl("/households");
       },
       error: (error: ApiError) => {
         this.toastService.add({
@@ -121,14 +126,27 @@ export class AuthComponent {
   }
 
   public register(): void {
+    if (this.registerForm.invalid) {
+      this.registerForm.markAllAsTouched();
+      this.toastService.add({
+        severity: "warn",
+        summary: "Formulaire incomplet",
+        detail: "Renseignez tous les champs avec une adresse email valide.",
+        life: 5000,
+      });
+      return;
+    }
+
     this.authService.register(this.registerForm.value).subscribe({
       next: () => {
         void this.router.navigate(["/homes"]);
         this.toastService.add({
           severity: "success",
           summary: "Inscription réussie",
-          detail: "Vous êtes maintenant inscrit.",
+          detail: "Votre compte a été créé et vous êtes connecté.",
+          life: 5000,
         });
+        void this.router.navigateByUrl("/households");
       },
       error: (error: ApiError) => {
         this.toastService.add({

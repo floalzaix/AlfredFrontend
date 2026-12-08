@@ -1,0 +1,89 @@
+<p-toast />
+
+<section class="household-invitations" aria-labelledby="household-invitations-title">
+  <header class="household-invitations__header">
+    <p class="household-invitations__eyebrow">ALFRED / INVITATIONS</p>
+    <h2 id="household-invitations-title" class="app-title">Invitations aux foyers</h2>
+    <p class="app-muted">Rejoignez un foyer existant ou générez un code pour inviter un membre.</p>
+  </header>
+
+  <div class="household-invitations__panels">
+    <section class="app-surface app-surface--elevated household-invitations__panel" aria-labelledby="join-title">
+      <h3 id="join-title">Rejoindre un foyer</h3>
+      <p class="app-muted" id="code-help">Saisissez les 16 caractères transmis par un administrateur.</p>
+
+      <form class="app-stack app-stack--tight" (submit)="$event.preventDefault(); join()">
+        <p-floatlabel variant="on">
+          <input
+            pInputText
+            id="invite-code"
+            type="text"
+            [formControl]="invitationCode"
+            maxlength="16"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="code-help"
+            [readOnly]="joining()"
+            (input)="joined.set(false)"
+          />
+          <label for="invite-code">Code d'invitation</label>
+        </p-floatlabel>
+
+        <p-button
+          type="submit"
+          label="Rejoindre le foyer"
+          icon="pi pi-sign-in"
+          [fluid]="true"
+          [disabled]="invitationCode.invalid || joining()"
+          [loading]="joining()"
+        />
+      </form>
+
+      <div role="status">
+        @if (joined()) {
+          <p class="household-invitations__success">Vous avez rejoint le foyer.</p>
+        }
+      </div>
+    </section>
+
+    <section class="app-surface app-surface--elevated household-invitations__panel" aria-labelledby="invite-title">
+      <h3 id="invite-title">Inviter un membre</h3>
+      <p class="app-muted" id="household-help">
+        Indiquez l'identifiant du foyer que vous administrez pour obtenir son code.
+      </p>
+
+      <form class="app-stack app-stack--tight" (submit)="$event.preventDefault(); generate()">
+        <p-floatlabel variant="on">
+          <input
+            pInputText
+            id="household-id"
+            type="text"
+            [formControl]="householdId"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="household-help"
+            [readOnly]="generating()"
+            (input)="generatedCode.set('')"
+          />
+          <label for="household-id">Identifiant du foyer</label>
+        </p-floatlabel>
+
+        <p-button
+          type="submit"
+          label="Générer le code"
+          icon="pi pi-ticket"
+          [fluid]="true"
+          [disabled]="householdId.invalid || generating()"
+          [loading]="generating()"
+        />
+      </form>
+
+      <div role="status">
+        @if (generatedCode(); as code) {
+          <p class="app-muted">Code à partager</p>
+          <strong class="household-invitations__code">{{ code }}</strong>
+        }
+      </div>
+    </section>
+  </div>
+</section>
