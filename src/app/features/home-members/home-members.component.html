@@ -52,35 +52,39 @@
             <tr>
               <td>{{ member.username }}</td>
               <td>{{ member.role === "Admin" ? "Admin" : "Membre" }}</td>
-              @if (isAdmin() && member.userId) {
+              @if (isAdmin()) {
                 <td class="home-members__actions">
-                  @if (member.role === "Member") {
-                    <p-button
-                      label="Promouvoir"
-                      icon="pi pi-arrow-up"
-                      size="small"
-                      [disabled]="managing()"
-                      (onClick)="promote(member)"
-                    />
-                  } @else if (member.userId !== currentUserId()) {
-                    <p-button
-                      label="Rétrograder"
-                      icon="pi pi-arrow-down"
-                      severity="secondary"
-                      size="small"
-                      [disabled]="managing()"
-                      (onClick)="demote(member)"
-                    />
-                  }
-                  @if (member.userId !== currentUserId()) {
-                    <p-button
-                      label="Retirer"
-                      icon="pi pi-user-minus"
-                      severity="danger"
-                      size="small"
-                      [disabled]="managing()"
-                      (onClick)="remove(member)"
-                    />
+                  @if (member.userId) {
+                    @if (member.role === "Member") {
+                      <p-button
+                        label="Promouvoir"
+                        icon="pi pi-arrow-up"
+                        size="small"
+                        [disabled]="managing()"
+                        (onClick)="promote(member)"
+                      />
+                    } @else if (member.userId !== currentUserId()) {
+                      <p-button
+                        label="Rétrograder"
+                        icon="pi pi-arrow-down"
+                        severity="secondary"
+                        size="small"
+                        [disabled]="managing()"
+                        (onClick)="demote(member)"
+                      />
+                    }
+                    @if (member.userId !== currentUserId()) {
+                      <p-button
+                        label="Retirer"
+                        icon="pi pi-user-minus"
+                        severity="danger"
+                        size="small"
+                        [disabled]="managing()"
+                        (onClick)="remove(member)"
+                      />
+                    }
+                  } @else {
+                    <span class="app-muted">—</span>
                   }
                 </td>
               }
