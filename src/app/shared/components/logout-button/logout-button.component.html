@@ -1,0 +1,9 @@
+<p-button
+  label="Se déconnecter"
+  icon="pi pi-sign-out"
+  severity="secondary"
+  [text]="true"
+  [loading]="isLoggingOut()"
+  [disabled]="isLoggingOut()"
+  (onClick)="logout()"
+/>

@@ -8,6 +8,7 @@ import { InputTextModule } from "primeng/inputtext";
 import { TagModule } from "primeng/tag";
 import { ToastModule } from "primeng/toast";
 import { ApiError } from "../../../core/models/error";
+import { LogoutButtonComponent } from "../../../shared/components/logout-button/logout-button.component";
 import { DeviceListComponent } from "../../devices/device-list.component/device-list.component";
 import { HomeMembersComponent } from "../../home-members/home-members.component";
 import { RoomListComponent } from "../../rooms/room-list.component/room-list.component";
@@ -29,6 +30,7 @@ import { HouseholdsService } from "../households.service";
     DeviceListComponent,
     HomeMembersComponent,
     HouseholdInviteCodeComponent,
+    LogoutButtonComponent,
     InputTextModule,
     ReactiveFormsModule,
     RoomListComponent,

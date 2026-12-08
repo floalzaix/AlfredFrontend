@@ -35,10 +35,13 @@
         [text]="true"
       />
     }
-    <a class="households-dashboard__profile" routerLink="/profile">
-      <i class="pi pi-user" aria-hidden="true"></i>
-      <span>Mon profil</span>
-    </a>
+    <div class="households-dashboard__account">
+      <a class="households-dashboard__profile" routerLink="/profile">
+        <i class="pi pi-user" aria-hidden="true"></i>
+        <span>Mon profil</span>
+      </a>
+      <app-logout-button />
+    </div>
   </header>
 
   <section class="households-dashboard__intro">

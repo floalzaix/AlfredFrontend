@@ -9,6 +9,7 @@ import { DialogModule } from 'primeng/dialog';
 import { AuthService } from '../../auth/auth.service';
 import { CreateHouseholdComponent } from '../create-household.component/create-household.component';
 import { ApiError } from '../../../core/models/error';
+import { LogoutButtonComponent } from '../../../shared/components/logout-button/logout-button.component';
 import { HouseholdListItem } from '../household.dto';
 import { HouseholdsService } from '../households.service';
 
@@ -20,6 +21,7 @@ import { HouseholdsService } from '../households.service';
     DialogModule,
     DatePipe,
     CreateHouseholdComponent,
+    LogoutButtonComponent,
     RouterLink,
   ],
   selector: 'app-household-list-component',

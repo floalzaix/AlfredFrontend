@@ -4,19 +4,21 @@ import { MessageService } from "primeng/api";
 import { ToastModule } from "primeng/toast";
 import { ApiError } from "../../../core/models/error";
 import { User } from "../../../core/models/user";
+import { LogoutButtonComponent } from "../../../shared/components/logout-button/logout-button.component";
 import { AuthService } from "../../auth/auth.service";
 import { DeleteAccountComponent } from "../delete-account.component/delete-account.component";
 import { PasswordFormComponent } from "../password-form.component/password-form.component";
 import { UsernameFormComponent } from "../username-form.component/username-form.component";
 
 /**
- * Profile screen: username (AUTH-05), password (AUTH-06) and
- * account deletion (AUTH-07). The current user comes from
- * AuthService.getUser() only.
+ * Profile screen: username (AUTH-05), password (AUTH-06),
+ * logout and account deletion (AUTH-07). The current user
+ * comes from AuthService.getUser() only.
  */
 @Component({
   imports: [
     DeleteAccountComponent,
+    LogoutButtonComponent,
     PasswordFormComponent,
     RouterLink,
     ToastModule,

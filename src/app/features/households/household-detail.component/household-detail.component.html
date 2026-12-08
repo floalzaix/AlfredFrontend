@@ -7,10 +7,13 @@
       <span>Mes foyers</span>
     </a>
     <span class="household-detail__context">ESPACE DOMOTIQUE</span>
-    <a class="household-detail__profile" routerLink="/profile">
-      <i class="pi pi-user" aria-hidden="true"></i>
-      <span>Mon profil</span>
-    </a>
+    <div class="household-detail__account">
+      <a class="household-detail__profile" routerLink="/profile">
+        <i class="pi pi-user" aria-hidden="true"></i>
+        <span>Mon profil</span>
+      </a>
+      <app-logout-button />
+    </div>
   </header>
 
   @if (isLoading()) {

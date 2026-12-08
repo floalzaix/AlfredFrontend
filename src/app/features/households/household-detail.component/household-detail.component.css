@@ -24,7 +24,14 @@
   .household-detail__context { display: none; }
 }
 
-/* Link to the profile (AUTH-05/06/07). */
+/* Account actions in the topbar (profile + logout). */
+.household-detail__account {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--app-space-2);
+  justify-content: flex-end;
+}
 .household-detail__profile { display: inline-flex; align-items: center; gap: var(--app-space-2); color: var(--app-primary); font-weight: 700; text-decoration: none; }
 .household-detail__profile:hover { text-decoration: underline; }
 .household-detail__profile:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 2px; }

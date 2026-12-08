@@ -1,6 +1,6 @@
 import { inject, Service } from "@angular/core";
 import { AsyncHttpClient } from "../../core/services/async-http-client";
-import { map, Observable, throwError } from "rxjs";
+import { catchError, map, Observable, of, tap, throwError } from "rxjs";
 import { User, UserSchema } from "../../core/models/user";
 import { LoginDto, LoginDtoSchema } from "./login.dto";
 import { ApiError } from "../../core/models/error";
@@ -90,6 +90,10 @@ export class AuthService {
     localStorage.setItem("access_token", loginDto.access_token);
   }
 
+  private clearAccessToken(): void {
+    localStorage.removeItem("access_token");
+  }
+
   public getUser(): Observable<User> {
     //
     // Verifying the existing access token
@@ -106,5 +110,17 @@ export class AuthService {
     return this.httpClient
       .get<User>("/auth/me")
       .pipe(map((response) => UserSchema.parse(response)));
+  }
+
+  /**
+   * Revokes the current JWT server-side, then drops the local
+   * token even if the revoke call fails (session already dead).
+   */
+  public logout(): Observable<void> {
+    return this.httpClient.post<void>({ endpoint: "/auth/logout" }).pipe(
+      catchError(() => of(undefined)),
+      tap(() => this.clearAccessToken()),
+      map(() => undefined),
+    );
   }
 }
