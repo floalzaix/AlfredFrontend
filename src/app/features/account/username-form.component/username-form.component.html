@@ -4,7 +4,7 @@
     <p class="app-muted">C'est le nom que voient les autres membres de vos foyers.</p>
   </header>
 
-  <form class="account-section__form" (ngSubmit)="save()">
+  <form class="account-section__form" (submit)="$event.preventDefault(); save()">
     <p-floatlabel variant="on">
       <input pInputText id="profile-username" type="text" [formControl]="username" maxlength="64"
         autocomplete="username" [attr.aria-invalid]="username.invalid && username.touched"

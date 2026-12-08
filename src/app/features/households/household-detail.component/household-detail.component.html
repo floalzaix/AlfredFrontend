@@ -26,7 +26,7 @@
       <p class="household-detail__eyebrow">FOYER</p>
 
       @if (isEditing()) {
-        <form class="household-detail__rename" (ngSubmit)="renameHousehold()">
+        <form class="household-detail__rename" (submit)="$event.preventDefault(); renameHousehold()">
           <input pInputText id="household-rename" type="text" [formControl]="nameControl" maxlength="100"
             autocomplete="off" aria-label="Nouveau nom du foyer"
             [attr.aria-invalid]="nameControl.invalid && nameControl.touched"

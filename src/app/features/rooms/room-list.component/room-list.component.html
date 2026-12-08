@@ -13,7 +13,7 @@
   </div>
 
   @if (isAdmin()) {
-    <form class="rooms__create" (ngSubmit)="createRoom()">
+    <form class="rooms__create" (submit)="$event.preventDefault(); createRoom()">
       <p-floatlabel variant="on">
         <input pInputText id="room-create-name" type="text" [formControl]="createName" maxlength="100"
           autocomplete="off" [attr.aria-invalid]="createName.invalid && createName.touched"
@@ -54,7 +54,7 @@
           <i class="pi pi-box room__icon" aria-hidden="true"></i>
 
           @if (editingRoomId() === room.id) {
-            <form class="room__edit" (ngSubmit)="renameRoom(room)">
+            <form class="room__edit" (submit)="$event.preventDefault(); renameRoom(room)">
               <input pInputText type="text" [formControl]="editName" maxlength="100" autocomplete="off"
                 [attr.aria-label]="'Nouveau nom de la pièce ' + room.name"
                 [attr.aria-invalid]="editName.invalid" (keydown.escape)="cancelEditing()" />
