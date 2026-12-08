@@ -1,0 +1,30 @@
+<section class="account-section" aria-labelledby="username-title">
+  <header class="account-section__header">
+    <h2 id="username-title">Pseudo</h2>
+    <p class="app-muted">C'est le nom que voient les autres membres de vos foyers.</p>
+  </header>
+
+  <form class="account-section__form" (ngSubmit)="save()">
+    <p-floatlabel variant="on">
+      <input pInputText id="profile-username" type="text" [formControl]="username" maxlength="64"
+        autocomplete="username" [attr.aria-invalid]="username.invalid && username.touched"
+        aria-describedby="profile-username-error" />
+      <label for="profile-username">Pseudo</label>
+    </p-floatlabel>
+
+    @if (username.touched && username.invalid) {
+      <small id="profile-username-error" class="account-section__error" role="alert">
+        @if (username.hasError("maxlength")) {
+          Le pseudo ne doit pas dépasser 64 caractères.
+        } @else {
+          Le pseudo doit contenir au moins 3 caractères.
+        }
+      </small>
+    }
+
+    <div class="account-section__actions">
+      <p-button type="submit" label="Enregistrer le pseudo" icon="pi pi-check"
+        [loading]="isSaving()" [disabled]="isSaving() || username.value.trim() === user().username" />
+    </div>
+  </form>
+</section>

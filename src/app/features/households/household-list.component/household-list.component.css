@@ -58,3 +58,8 @@
 
 .household-card__actions { display:flex; align-items:center; gap:.25rem; }
 @media(max-width:480px) { .household-card__actions { width:100%; justify-content:space-between; } }
+
+/* Link to the profile (AUTH-05/06/07). */
+.households-dashboard__profile { display: inline-flex; align-items: center; gap: var(--app-space-2); color: var(--app-primary); font-weight: 700; text-decoration: none; }
+.households-dashboard__profile:hover { text-decoration: underline; }
+.households-dashboard__profile:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 2px; }

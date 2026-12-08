@@ -4,14 +4,14 @@ import { ButtonModule } from "primeng/button";
 import { TagModule } from "primeng/tag";
 import { ToastModule } from "primeng/toast";
 import { MessageService } from "primeng/api";
-import { Router } from "@angular/router";
+import { Router, RouterLink } from "@angular/router";
 import { CreateHouseholdComponent } from "../create-household.component/create-household.component";
 import { ApiError } from "../../../core/models/error";
 import { HouseholdListItem } from "../household.dto";
 import { HouseholdsService } from "../households.service";
 
 @Component({
-  imports: [ButtonModule, TagModule, ToastModule, DatePipe, CreateHouseholdComponent],
+  imports: [ButtonModule, TagModule, ToastModule, DatePipe, CreateHouseholdComponent, RouterLink],
   selector: "app-household-list-component",
   styleUrl: "./household-list.component.css",
   templateUrl: "./household-list.component.html",

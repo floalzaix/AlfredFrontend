@@ -1,0 +1,32 @@
+<p-toast />
+
+<main class="profile app-page">
+  <header class="profile__topbar">
+    <a class="profile__back" routerLink="/households">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      <span>Mes foyers</span>
+    </a>
+    <span class="profile__context">ESPACE DOMOTIQUE</span>
+  </header>
+
+  <section class="profile__intro">
+    <p class="profile__eyebrow">MON COMPTE</p>
+    <h1 class="app-title">Mon profil</h1>
+    @if (user(); as current) {
+      <p class="app-subtitle">{{ current.username }} · {{ current.email }}</p>
+    }
+  </section>
+
+  @if (isLoading()) {
+    <div class="profile__state" role="status">
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      <span>Chargement du profil…</span>
+    </div>
+  } @else if (user(); as current) {
+    <div class="profile__sections">
+      <app-username-form-component [user]="current" (userUpdated)="onUserUpdated($event)" />
+      <app-password-form-component />
+      <app-delete-account-component />
+    </div>
+  }
+</main>
