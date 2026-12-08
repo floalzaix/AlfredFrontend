@@ -1,0 +1,19 @@
+/* Shared layout of the platform administration pages (SUP-02 to SUP-04). */
+:host { display: block; width: 100%; }
+
+.admin { width: min(100%, 76rem); margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 4rem; }
+.admin__heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--app-space-4); padding: clamp(2rem, 5vw, 3.5rem) 0 var(--app-space-5); }
+.admin__heading h1 { margin: 0 0 var(--app-space-1); font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.admin__heading p { margin: 0; }
+.admin__filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--app-space-2); }
+.admin__field { display: flex; flex-direction: column; gap: var(--app-space-1); font-size: .85rem; font-weight: 600; }
+
+.admin__detail { display: flex; flex-direction: column; gap: var(--app-space-5); }
+.admin__detail h2 { margin: 0 0 var(--app-space-2); font-size: 1rem; color: var(--app-text); }
+.admin__summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--app-space-2); margin: 0; }
+.admin__members { display: flex; flex-direction: column; gap: var(--app-space-2); margin: 0; padding: 0; list-style: none; }
+.admin__members li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--app-space-3); }
+.admin__devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--app-space-3); margin: 0; padding: 0; list-style: none; }
+
+.admin__message { max-width: 32rem; overflow-wrap: anywhere; }
+.admin__sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

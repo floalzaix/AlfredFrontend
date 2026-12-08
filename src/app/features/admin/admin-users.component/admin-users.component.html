@@ -1,0 +1,82 @@
+<p-toast />
+
+<main class="admin app-page">
+  <app-admin-nav-component />
+
+  <header class="admin__heading">
+    <div>
+      <h1 class="app-title">Comptes</h1>
+      <p class="app-muted">Suspendez un compte pour traiter un abus : il est déconnecté et ne peut plus se connecter.</p>
+    </div>
+    <div class="admin__filters">
+      <input pInputText type="search" [formControl]="search" placeholder="Pseudo ou e-mail"
+        aria-label="Rechercher un compte par pseudo ou e-mail" />
+      <p-button label="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true"
+        [loading]="isLoading()" (onClick)="load()" />
+    </div>
+  </header>
+
+  <p-table [value]="users()" dataKey="id" [loading]="isLoading()" [paginator]="users().length > 15" [rows]="15"
+    [tableStyle]="{ 'min-width': '48rem' }">
+    <ng-template #header>
+      <tr>
+        <th scope="col">Pseudo</th>
+        <th scope="col">E-mail</th>
+        <th scope="col">Rôle</th>
+        <th scope="col">Foyers</th>
+        <th scope="col">Statut</th>
+        <th scope="col"><span class="admin__sr-only">Actions</span></th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-user>
+      <tr>
+        <td><strong>{{ user.username }}</strong></td>
+        <td>{{ user.email }}</td>
+        <td>{{ user.role === "Admin" ? "Administrateur plateforme" : "Utilisateur" }}</td>
+        <td>{{ user.householdCount }}</td>
+        <td>
+          @if (user.isSuspended) {
+            <p-tag value="Suspendu" severity="danger" />
+            <small class="app-muted">
+              depuis le {{ user.suspendedAt | date: "dd/MM/yyyy" }}{{ user.suspensionReason ? " : " + user.suspensionReason : "" }}
+            </small>
+          } @else {
+            <p-tag value="Actif" severity="success" />
+          }
+        </td>
+        <td>
+          @if (user.isSuspended) {
+            <p-button label="Réactiver" icon="pi pi-check" severity="secondary" [text]="true"
+              [loading]="busyUserId() === user.id" [disabled]="busyUserId() !== null" (onClick)="reactivate(user)"
+              [ariaLabel]="'Réactiver le compte ' + user.username" />
+          } @else if (user.role !== "Admin") {
+            <p-button label="Suspendre" icon="pi pi-ban" severity="danger" [text]="true"
+              [disabled]="busyUserId() !== null" (onClick)="askSuspend(user)"
+              [ariaLabel]="'Suspendre le compte ' + user.username" />
+          }
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr><td colspan="6" class="app-muted">Aucun compte.</td></tr>
+    </ng-template>
+  </p-table>
+</main>
+
+<p-dialog header="Suspendre le compte" [modal]="true" [visible]="suspending() !== null"
+  (visibleChange)="$event || suspending.set(null)" [draggable]="false" [style]="{ width: 'min(30rem, 94vw)' }">
+  @if (suspending(); as user) {
+    <form class="admin__detail" (ngSubmit)="confirmSuspend()">
+      <p>« {{ user.username }} » sera déconnecté immédiatement et ne pourra plus se connecter jusqu'à sa réactivation.</p>
+      <label class="admin__field" for="suspension-reason">
+        Motif (facultatif, visible dans les journaux)
+        <textarea pTextarea id="suspension-reason" [formControl]="reason" rows="3" maxlength="500"></textarea>
+      </label>
+      <div class="admin__filters">
+        <p-button label="Annuler" severity="secondary" [outlined]="true" (onClick)="suspending.set(null)" />
+        <p-button type="submit" label="Suspendre" icon="pi pi-ban" severity="danger"
+          [loading]="busyUserId() === user.id" />
+      </div>
+    </form>
+  }
+</p-dialog>

@@ -34,6 +34,8 @@ export class DeviceCardComponent {
   readonly device = input.required<Device>();
   // The room page hides the room line: it is the page's room.
   readonly showRoom = input(true);
+  // SUP-02 maintenance view: state only, no control at all.
+  readonly readOnly = input(false);
   readonly deviceUpdated = output<Device>();
 
   //

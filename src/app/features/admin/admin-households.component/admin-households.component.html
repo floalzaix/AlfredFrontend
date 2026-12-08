@@ -1,0 +1,89 @@
+<p-toast />
+
+<main class="admin app-page">
+  <app-admin-nav-component />
+
+  <header class="admin__heading">
+    <div>
+      <h1 class="app-title">Foyers</h1>
+      <p class="app-muted">Vue de maintenance en lecture seule : aucune action de pilotage n'est possible ici.</p>
+    </div>
+    <div class="admin__filters">
+      <input pInputText type="search" [formControl]="search" placeholder="Rechercher un foyer"
+        aria-label="Rechercher un foyer par son nom" />
+      <p-button label="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true"
+        [loading]="isLoading()" (onClick)="load()" />
+    </div>
+  </header>
+
+  <p-table [value]="households()" dataKey="id" [loading]="isLoading()" [paginator]="households().length > 15"
+    [rows]="15" [tableStyle]="{ 'min-width': '44rem' }">
+    <ng-template #header>
+      <tr>
+        <th scope="col">Foyer</th>
+        <th scope="col">Créé le</th>
+        <th scope="col">Membres</th>
+        <th scope="col">Administrateurs</th>
+        <th scope="col">Appareils</th>
+        <th scope="col"><span class="admin__sr-only">Actions</span></th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-household>
+      <tr>
+        <td><strong>{{ household.name }}</strong></td>
+        <td>{{ household.createdAt | date: "dd/MM/yyyy" }}</td>
+        <td>{{ household.memberCount }}</td>
+        <td>{{ household.adminUsernames.join(", ") || "—" }}</td>
+        <td>{{ household.deviceCount }}</td>
+        <td>
+          <p-button label="Voir" icon="pi pi-eye" severity="secondary" [text]="true"
+            [loading]="loadingDetailId() === household.id" (onClick)="open(household)"
+            [ariaLabel]="'Voir le foyer ' + household.name" />
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr><td colspan="6" class="app-muted">Aucun foyer.</td></tr>
+    </ng-template>
+  </p-table>
+</main>
+
+<p-dialog [header]="detail()?.household?.name ?? 'Foyer'" [modal]="true" [visible]="isDetailVisible()"
+  (visibleChange)="isDetailVisible.set($event)" [draggable]="false" [style]="{ width: 'min(64rem, 96vw)' }">
+  @if (detail(); as current) {
+    <div class="admin__detail">
+      <p class="admin__summary">
+        <p-tag [value]="current.onlineCount + ' en ligne'" severity="success" />
+        <p-tag [value]="current.offlineCount + ' hors ligne'" [severity]="current.offlineCount > 0 ? 'danger' : 'secondary'" />
+        <span class="app-muted">Créé le {{ current.household.createdAt | date: "dd/MM/yyyy" }}</span>
+      </p>
+
+      <section aria-labelledby="admin-members-title">
+        <h2 id="admin-members-title">Membres</h2>
+        <ul class="admin__members">
+          @for (member of current.members; track member.userId) {
+            <li>
+              <strong>{{ member.username }}</strong>
+              <span class="app-muted">{{ member.email }}</span>
+              <p-tag [value]="member.role === 'Admin' ? 'Administrateur' : 'Membre'"
+                [severity]="member.role === 'Admin' ? 'info' : 'secondary'" />
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section aria-labelledby="admin-devices-title">
+        <h2 id="admin-devices-title">Appareils</h2>
+        @if (current.devices.length === 0) {
+          <p class="app-muted">Aucun appareil connecté.</p>
+        } @else {
+          <ul class="admin__devices">
+            @for (device of current.devices; track device.id) {
+              <li><app-device-card-component [device]="device" [readOnly]="true" /></li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+  }
+</p-dialog>
