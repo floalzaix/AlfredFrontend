@@ -28,10 +28,24 @@
             <span class="device__swatch" [style.background]="reading.value" aria-hidden="true"></span>
           }
           {{ readingValue(reading) }}
+          @if (reading.measuredAt) {
+            <small class="device__measured-at">Mesuré le <time [attr.datetime]="reading.measuredAt">{{ reading.measuredAt | date:"dd/MM/yyyy HH:mm:ss" }}</time></small>
+          } @else if (device().model.type === "Sensor") {
+            <small class="device__measured-at">Heure de mesure inconnue</small>
+          }
         </dd>
       </div>
     }
   </dl>
+
+  @if (device().model.type === "Sensor") {
+    @if (device().readings.length === 0) {
+      <p class="app-muted" role="status">Aucune mesure disponible pour ce capteur.</p>
+    } @else if (device().status === "Offline") {
+      <p class="app-muted">Dernières mesures connues. Le capteur est hors ligne.</p>
+    }
+    <app-sensor-history-component [device]="device()" />
+  }
 
   <app-device-controls-component [device]="device()" (updated)="deviceUpdated.emit($event)" />
 

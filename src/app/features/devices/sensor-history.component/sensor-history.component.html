@@ -1,0 +1,41 @@
+<p-button label="Historique" icon="pi pi-chart-line" severity="contrast" [outlined]="true"
+  [ariaLabel]="'Voir l\'historique du capteur ' + device().name" (onClick)="visible.set(true)" />
+
+<p-dialog [header]="'Historique — ' + device().name" [visible]="visible()"
+  (visibleChange)="visible.set($event)" [modal]="true" [draggable]="false" [closable]="false"
+  [style]="{ width: '56rem', maxWidth: 'calc(100vw - 2rem)' }">
+  <div class="sensor-history__periods" role="group" aria-label="Période de l'historique">
+    <p-button label="24 h" severity="contrast" [outlined]="period() !== '24h'"
+      [pt]="{ root: { 'aria-pressed': period() === '24h' } }" (onClick)="period.set('24h')" />
+    <p-button label="7 jours" severity="contrast" [outlined]="period() !== '7d'"
+      [pt]="{ root: { 'aria-pressed': period() === '7d' } }" (onClick)="period.set('7d')" />
+  </div>
+  @if (isLoading()) {
+    <p role="status">Chargement des mesures…</p>
+  } @else if (error()) {
+    <p role="alert">{{ error() }}</p>
+  } @else if (history(); as result) {
+    <p>Du {{ result.from | date:"dd/MM/yyyy HH:mm" }} au {{ result.to | date:"dd/MM/yyyy HH:mm" }}.</p>
+    @if (result.readings.length === 0) {
+      <p class="sensor-history__empty" role="status">Aucune donnée disponible pour cette période.</p>
+    } @else {
+      <p class="sensor-history__note">Seules les mesures enregistrées sont affichées. Les interruptions de collecte restent visibles.</p>
+      @for (chart of series(); track chart.key) {
+        <section class="sensor-history__series">
+          <h3>{{ chart.label }}</h3>
+          <p-chart type="line" [data]="chart.data" [options]="chart.options" height="240px"
+            [ariaLabel]="chart.label + ' sur ' + (period() === '24h' ? '24 heures' : '7 jours')" />
+        </section>
+      }
+      <h3>Mesures enregistrées</h3>
+      <p-table [value]="result.readings" [paginator]="true" [rows]="10" [tableStyle]="{ 'min-width': '24rem' }">
+        <ng-template #header><tr><th scope="col">Date et heure</th><th scope="col">Mesure</th><th scope="col">Valeur</th></tr></ng-template>
+        <ng-template #body let-reading>
+          <tr><td>{{ reading.measuredAt | date:"dd/MM/yyyy HH:mm:ss" }}</td>
+            <td>{{ labels[reading.key] ?? reading.key }}</td><td>{{ reading.value }} {{ reading.unit }}</td></tr>
+        </ng-template>
+      </p-table>
+    }
+  }
+  <ng-template #footer><p-button label="Fermer" severity="contrast" [outlined]="true" (onClick)="visible.set(false)" /></ng-template>
+</p-dialog>

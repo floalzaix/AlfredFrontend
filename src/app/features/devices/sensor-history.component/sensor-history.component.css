@@ -1,0 +1,6 @@
+:host { display: block; }
+.sensor-history__periods { display: flex; gap: .5rem; flex-wrap: wrap; }
+.sensor-history__series { margin-top: 1.5rem; min-width: 0; }
+.sensor-history__series h3 { font-size: 1rem; color: var(--app-text); }
+.sensor-history__empty { padding: 1.5rem; border: 1px dashed var(--app-border); }
+.sensor-history__note { font-size: .85rem; color: var(--app-text); }

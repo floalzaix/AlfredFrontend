@@ -1,6 +1,8 @@
 import { Component, input, output } from "@angular/core";
+import { DatePipe } from "@angular/common";
 import { TagModule } from "primeng/tag";
 import { DeviceControlsComponent } from "../device-controls.component/device-controls.component";
+import { SensorHistoryComponent } from "../sensor-history.component/sensor-history.component";
 import {
   DEVICE_PROTOCOL_LABELS,
   DEVICE_READING_LABELS,
@@ -11,7 +13,7 @@ import {
 } from "../device.dto";
 
 /**
- * One device with its status, current values (APP-03, PIE-04, CTL-04)
+ * One device with its status, current values (APP-03, PIE-04, CTL-04, CAP-01)
  * and its controls (CTL-01 to CTL-03, for every member).
  *
  * Admin actions are projected by the parent
@@ -19,7 +21,7 @@ import {
  * device's new state after a command so the parent list stays in sync.
  */
 @Component({
-  imports: [DeviceControlsComponent, TagModule],
+  imports: [DeviceControlsComponent, TagModule, DatePipe, SensorHistoryComponent],
   selector: "app-device-card-component",
   styleUrl: "./device-card.component.css",
   templateUrl: "./device-card.component.html",
@@ -51,6 +53,12 @@ export class DeviceCardComponent {
   }
 
   public readingValue(reading: DeviceReading): string {
+    if (["presence", "occupancy"].includes(reading.key)) {
+      return ["on", "true", "1", "present"].includes(reading.value) ? "Présence détectée" : "Aucune présence";
+    }
+    if (["opening", "contact"].includes(reading.key)) {
+      return ["on", "true", "1", "open"].includes(reading.value) ? "Ouvert" : "Fermé";
+    }
     if (reading.value === "on") {
       return "Allumé";
     }
