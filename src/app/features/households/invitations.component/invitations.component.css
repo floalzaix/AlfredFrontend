@@ -65,3 +65,8 @@
   user-select: all;
   color: var(--app-text);
 }
+
+.household-invitations__code-actions {
+  display: grid;
+  gap: var(--app-space-2);
+}

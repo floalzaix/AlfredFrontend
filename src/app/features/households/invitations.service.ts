@@ -33,4 +33,22 @@ export class InvitationsService {
       })
       .pipe(map((response) => JoinedHouseholdResponseSchema.parse(response)));
   }
+
+  public regenerateInvitationCode(householdId: string): Observable<string> {
+    return this.httpClient
+      .post<unknown>({
+        endpoint: `/households/${householdId}/invitation-code/regenerate`,
+      })
+      .pipe(
+        map((response) =>
+          InvitationCodeResponseSchema.parse(response).invitationCode
+        ),
+      );
+  }
+
+  public revokeInvitationCode(householdId: string): Observable<void> {
+    return this.httpClient.delete<void>(
+      `/households/${householdId}/invitation-code`,
+    );
+  }
 }
