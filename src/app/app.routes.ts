@@ -14,6 +14,24 @@ export const routes: Routes = [
       import('./shared/pages/device-catalog/device-catalog').then((page) => page.DeviceCatalogPage),
     canActivate: [platformAdminGuard],
   },
+  // SUP-02 to SUP-04: platform administration (global Admin role).
+  {
+    path: 'admin/households',
+    loadComponent: () =>
+      import('./shared/pages/admin-households/admin-households').then((page) => page.AdminHouseholdsPage),
+    canActivate: [platformAdminGuard],
+  },
+  {
+    path: 'admin/users',
+    loadComponent: () => import('./shared/pages/admin-users/admin-users').then((page) => page.AdminUsersPage),
+    canActivate: [platformAdminGuard],
+  },
+  {
+    path: 'admin/logs',
+    loadComponent: () => import('./shared/pages/admin-logs/admin-logs').then((page) => page.AdminLogsPage),
+    canActivate: [platformAdminGuard],
+  },
+  { path: 'admin', pathMatch: 'full', redirectTo: 'admin/households' },
   { path: 'households', component: HouseholdsPage, canActivate: [authGuard] },
   {
     path: 'households/:householdId',

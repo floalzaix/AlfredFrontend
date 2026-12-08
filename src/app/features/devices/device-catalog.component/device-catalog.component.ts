@@ -1,7 +1,6 @@
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -24,11 +23,13 @@ import {
   DEVICE_PROTOCOL_LABELS,
 } from '../device.dto';
 
+import { AdminNavComponent } from '../../admin/admin-nav.component/admin-nav.component';
+
 @Component({
   selector: 'app-device-catalog-component',
   imports: [
+    AdminNavComponent,
     ReactiveFormsModule,
-    RouterLink,
     ButtonModule,
     ConfirmDialogModule,
     DialogModule,

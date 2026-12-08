@@ -1,0 +1,18 @@
+<nav class="admin-nav" aria-label="Administration de la plateforme">
+  <a class="admin-nav__back" routerLink="/households">
+    <i class="pi pi-arrow-left" aria-hidden="true"></i>
+    <span>Mes foyers</span>
+  </a>
+  <span class="admin-nav__title">ADMINISTRATION</span>
+  <ul class="admin-nav__links">
+    @for (link of links; track link.path) {
+      <li>
+        <a [routerLink]="link.path" routerLinkActive="admin-nav__link--active" ariaCurrentWhenActive="page"
+          class="admin-nav__link">
+          <i [class]="link.icon" aria-hidden="true"></i>
+          <span>{{ link.label }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</nav>

@@ -1,0 +1,60 @@
+<p-toast />
+
+<main class="admin app-page">
+  <app-admin-nav-component />
+
+  <header class="admin__heading">
+    <div>
+      <h1 class="app-title">Journaux de supervision</h1>
+      <p class="app-muted">Connexions, comptes, appareils, routines et erreurs système des 30 derniers jours.</p>
+    </div>
+  </header>
+
+  <form class="admin__filters" [formGroup]="filters" (ngSubmit)="load()" aria-label="Filtres des journaux">
+    <label class="admin__field" for="logs-from">
+      Du
+      <input pInputText id="logs-from" type="datetime-local" formControlName="from" />
+    </label>
+    <label class="admin__field" for="logs-to">
+      Au
+      <input pInputText id="logs-to" type="datetime-local" formControlName="to" />
+    </label>
+    <label class="admin__field" for="logs-type">
+      Type
+      <p-select inputId="logs-type" formControlName="type" [options]="typeOptions" optionLabel="label"
+        optionValue="value" [showClear]="true" placeholder="Tous" appendTo="body" />
+    </label>
+    <label class="admin__field" for="logs-level">
+      Niveau
+      <p-select inputId="logs-level" formControlName="level" [options]="levelOptions" optionLabel="label"
+        optionValue="value" [showClear]="true" placeholder="Tous" appendTo="body" />
+    </label>
+    <p-button type="submit" label="Filtrer" icon="pi pi-filter" [loading]="isLoading()" />
+    <p-button label="Réinitialiser" severity="secondary" [text]="true" (onClick)="reset()" />
+  </form>
+
+  <p class="app-muted" aria-live="polite">{{ logs().length }} entrée(s){{ logs().length === 500 ? " (500 au maximum, affinez les filtres)" : "" }}</p>
+
+  <p-table [value]="logs()" dataKey="id" [loading]="isLoading()" [paginator]="logs().length > 25" [rows]="25"
+    [tableStyle]="{ 'min-width': '48rem' }">
+    <ng-template #header>
+      <tr>
+        <th scope="col">Date</th>
+        <th scope="col">Type</th>
+        <th scope="col">Niveau</th>
+        <th scope="col">Message</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-log>
+      <tr>
+        <td><time [attr.datetime]="log.occurredAt">{{ log.occurredAt | date: "dd/MM/yyyy HH:mm:ss" }}</time></td>
+        <td>{{ typeLabel(log) }}</td>
+        <td><p-tag [value]="levelLabel(log)" [severity]="severity(log.level)" /></td>
+        <td class="admin__message">{{ log.message }}</td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr><td colspan="4" class="app-muted">Aucune entrée pour ces filtres.</td></tr>
+    </ng-template>
+  </p-table>
+</main>

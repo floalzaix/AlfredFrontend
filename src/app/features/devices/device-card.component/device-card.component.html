@@ -47,7 +47,9 @@
     <app-sensor-history-component [device]="device()" />
   }
 
-  <app-device-controls-component [device]="device()" (updated)="deviceUpdated.emit($event)" />
+  @if (!readOnly()) {
+    <app-device-controls-component [device]="device()" (updated)="deviceUpdated.emit($event)" />
+  }
 
   @if (device().description) {
     <p class="device__description app-muted">{{ device().description }}</p>

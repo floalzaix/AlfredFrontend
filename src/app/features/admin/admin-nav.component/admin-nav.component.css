@@ -1,0 +1,11 @@
+:host { display: block; }
+
+.admin-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--app-space-4); min-height: 4.5rem; border-bottom: 1px solid var(--app-border); }
+.admin-nav__back { display: inline-flex; align-items: center; gap: var(--app-space-2); color: var(--app-primary); font-weight: 700; text-decoration: none; }
+.admin-nav__title { color: var(--app-text-muted); font-size: .7rem; font-weight: 700; letter-spacing: .14em; }
+.admin-nav__links { display: flex; flex-wrap: wrap; gap: var(--app-space-1); margin: 0 0 0 auto; padding: 0; list-style: none; }
+.admin-nav__link { display: inline-flex; align-items: center; gap: var(--app-space-2); padding: var(--app-space-2) var(--app-space-3); border-bottom: 2px solid transparent; color: var(--app-text); font-weight: 600; text-decoration: none; }
+.admin-nav__link:hover { color: var(--app-primary); }
+.admin-nav__link--active { border-bottom-color: var(--app-primary); color: var(--app-primary); }
+.admin-nav__back:focus-visible,
+.admin-nav__link:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 2px; }
