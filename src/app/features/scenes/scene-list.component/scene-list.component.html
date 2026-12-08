@@ -1,0 +1,117 @@
+<p-toast />
+<p-confirmdialog />
+
+<main class="scenes app-page">
+  <header class="scenes__topbar">
+    <a class="scenes__link" [routerLink]="['/households', householdId()]">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      <span>{{ household()?.name ?? "Retour au foyer" }}</span>
+    </a>
+    <div class="scenes__account">
+      <a class="scenes__link" [routerLink]="['/households', householdId(), 'routines']">
+        <i class="pi pi-bolt" aria-hidden="true"></i>
+        <span>Routines</span>
+      </a>
+      <a class="scenes__link" routerLink="/profile">
+        <i class="pi pi-user" aria-hidden="true"></i>
+        <span>Mon profil</span>
+      </a>
+      <app-logout-button />
+    </div>
+  </header>
+
+  <section class="scenes__intro" aria-labelledby="scenes-title">
+    <p class="scenes__eyebrow">AMBIANCES</p>
+    <div class="scenes__title-row">
+      <h1 id="scenes-title" class="app-title">Scènes</h1>
+      <div class="scenes__title-actions">
+        <p-button label="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true"
+          [loading]="isLoading()" (onClick)="load()" />
+        @if (isAdmin()) {
+          <p-button label="Nouvelle scène" icon="pi pi-plus" (onClick)="openCreate()"
+            [disabled]="lights().length < 2" />
+        }
+      </div>
+    </div>
+    <p class="app-muted">Plusieurs lumières en bande (1D) ou en grille (2D) qui changent ensemble, d'un seul geste.</p>
+  </section>
+
+  @if (isLoading() && scenes().length === 0) {
+    <div class="scenes__state" role="status">
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      <span>Chargement des scènes…</span>
+    </div>
+  } @else if (scenes().length === 0) {
+    <div class="scenes__state">
+      <i class="pi pi-palette scenes__state-icon" aria-hidden="true"></i>
+      <strong>Aucune scène pour le moment</strong>
+      <span>
+        @if (!isAdmin()) {
+          Un administrateur du foyer peut en créer.
+        } @else if (lights().length < 2) {
+          Connectez au moins 2 lumières au foyer pour créer une scène.
+        } @else {
+          Créez une première ambiance avec vos lumières.
+        }
+      </span>
+    </div>
+  } @else {
+    <ul class="scenes__grid">
+      @for (scene of scenes(); track scene.id) {
+        <li class="scene">
+          <header class="scene__header">
+            <h2>{{ scene.name }}</h2>
+            <p-tag [value]="layoutLabels[scene.layout]" severity="secondary" />
+          </header>
+
+          <app-scene-preview-component [cells]="scene.cells" [layout]="scene.layout" [columns]="scene.columns" />
+
+          <p class="scene__meta app-muted">
+            {{ effectLabels[scene.effect] }}
+            @if (scene.layout === "Grid" && scene.effect === "Gradient") {
+              ({{ directionLabels[scene.direction] | lowercase }})
+            }
+            · {{ scene.cells.length }} lumières · {{ scene.brightness }} %
+          </p>
+
+          <footer class="scene__footer">
+            <p-button label="Appliquer" icon="pi pi-play" [loading]="busySceneId() === scene.id"
+              [disabled]="busySceneId() !== null || scene.cells.length === 0" (onClick)="apply(scene)"
+              [ariaLabel]="'Appliquer la scène ' + scene.name" />
+            @if (isAdmin()) {
+              <p-button label="Modifier" icon="pi pi-pencil" severity="secondary" [text]="true"
+                [disabled]="busySceneId() !== null" (onClick)="openEdit(scene)"
+                [ariaLabel]="'Modifier la scène ' + scene.name" />
+              <p-button label="Supprimer" icon="pi pi-trash" severity="danger" [text]="true"
+                [disabled]="busySceneId() !== null" (onClick)="confirmDelete(scene)"
+                [ariaLabel]="'Supprimer la scène ' + scene.name" />
+            }
+          </footer>
+        </li>
+      }
+    </ul>
+  }
+</main>
+
+@if (isAdmin()) {
+  <app-scene-form-component [householdId]="householdId()" [lights]="lights()" [scene]="editedScene()"
+    [(visible)]="isFormVisible" (saved)="onSaved($event)" />
+}
+
+<p-dialog header="Résultat de la scène" [modal]="true" [visible]="isResultVisible()"
+  (visibleChange)="isResultVisible.set($event)" [draggable]="false" [style]="{ width: 'min(32rem, 94vw)' }">
+  @if (lastResult(); as last) {
+    <p>
+      « {{ last.scene.name }} » : {{ last.result.results.length - failedCount(last.result) }} lumière(s) changée(s),
+      {{ failedCount(last.result) }} en échec.
+    </p>
+    <ul class="scene-result">
+      @for (item of last.result.results; track item.deviceId) {
+        <li [class.scene-result__failed]="!item.success">
+          <i [class]="item.success ? 'pi pi-check' : 'pi pi-times'" aria-hidden="true"></i>
+          <strong>{{ item.deviceName }}</strong> — {{ item.message }}
+        </li>
+      }
+    </ul>
+  }
+</p-dialog>

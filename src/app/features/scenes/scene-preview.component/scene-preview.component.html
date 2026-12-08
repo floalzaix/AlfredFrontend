@@ -1,0 +1,11 @@
+<ol class="preview" [style.grid-template-columns]="'repeat(' + gridColumns() + ', minmax(0, 2.5rem))'"
+  [attr.aria-label]="layout() === 'Grid' ? 'Aperçu en grille' : 'Aperçu en bande'">
+  @for (cell of cells(); track cell.deviceId) {
+    <li class="preview__cell" [class.preview__cell--off]="cell.power === false"
+      [style.background]="cell.power === false ? null : cell.color"
+      [style.opacity]="cell.power === false ? 1 : 0.35 + 0.65 * ((cell.brightness ?? 100) / 100)"
+      [title]="label(cell)">
+      <span class="preview__label">{{ label(cell) }}</span>
+    </li>
+  }
+</ol>

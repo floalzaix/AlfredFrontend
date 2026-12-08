@@ -1,0 +1,110 @@
+<p-dialog [header]="isEditMode() ? 'Modifier la scène' : 'Nouvelle scène'" [modal]="true"
+  [visible]="visible()" (visibleChange)="visible.set($event)" [draggable]="false"
+  [style]="{ width: 'min(52rem, 96vw)' }">
+  <form class="scene-form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="scene-form__field">
+      <label for="scene-name">Nom</label>
+      <input pInputText id="scene-name" formControlName="name" maxlength="100" autocomplete="off"
+        placeholder="ex. Coucher de soleil"
+        [attr.aria-invalid]="form.controls.name.invalid && form.controls.name.touched" />
+    </div>
+
+    <div class="scene-form__columns">
+      <!-- Lights, in order -->
+      <fieldset class="scene-form__block">
+        <legend>Lumières synchronisées ({{ selectedLights().length }})</legend>
+        <small class="app-muted">
+          {{ form.controls.layout.value === "Grid" ? "Dans l'ordre, ligne par ligne." : "Dans l'ordre de la bande." }}
+          Au moins 2.
+        </small>
+        <ol class="scene-form__lights">
+          @for (light of selectedLights(); track light.id; let i = $index; let first = $first; let last = $last) {
+            <li>
+              <span class="scene-form__position">{{ i + 1 }}</span>
+              <span class="scene-form__light-name">{{ light.name }}</span>
+              <p-button icon="pi pi-arrow-up" severity="secondary" [text]="true" size="small" [disabled]="first"
+                (onClick)="moveLight(i, -1)" [ariaLabel]="'Monter ' + light.name" />
+              <p-button icon="pi pi-arrow-down" severity="secondary" [text]="true" size="small" [disabled]="last"
+                (onClick)="moveLight(i, 1)" [ariaLabel]="'Descendre ' + light.name" />
+              <p-button icon="pi pi-times" severity="danger" [text]="true" size="small" (onClick)="removeLight(i)"
+                [ariaLabel]="'Retirer ' + light.name" />
+            </li>
+          }
+        </ol>
+        @if (availableLights().length > 0) {
+          <div class="scene-form__add">
+            <p-select [formControl]="lightToAdd" [options]="availableLights()" optionLabel="label" optionValue="value"
+              placeholder="Ajouter une lumière" ariaLabel="Lumière à ajouter" appendTo="body" />
+            <p-button icon="pi pi-plus" [disabled]="!lightToAdd.value" (onClick)="addLight()" ariaLabel="Ajouter" />
+            <p-button label="Toutes" severity="secondary" [outlined]="true" (onClick)="addAllLights()" />
+          </div>
+        } @else if (lights().length === 0) {
+          <p class="app-muted">Aucune lumière dans ce foyer.</p>
+        }
+      </fieldset>
+
+      <!-- Layout and pattern -->
+      <fieldset class="scene-form__block">
+        <legend id="scene-layout-label">Disposition et ambiance</legend>
+        <p-selectbutton [options]="layoutOptions" formControlName="layout" optionLabel="label" optionValue="value"
+          [allowEmpty]="false" ariaLabelledBy="scene-layout-label" />
+
+        @if (form.controls.layout.value === "Grid") {
+          <div class="scene-form__field">
+            <label for="scene-columns">Colonnes</label>
+            <p-inputnumber inputId="scene-columns" formControlName="columns" [min]="1" [max]="16" [showButtons]="true" />
+          </div>
+        }
+
+        <div class="scene-form__field">
+          <label for="scene-effect">Effet</label>
+          <p-select inputId="scene-effect" formControlName="effect" [options]="effectOptions()" optionLabel="label"
+            optionValue="value" appendTo="body" />
+        </div>
+
+        @if (form.controls.layout.value === "Grid" && form.controls.effect.value === "Gradient") {
+          <div class="scene-form__field">
+            <label for="scene-direction">Direction du dégradé</label>
+            <p-select inputId="scene-direction" formControlName="direction" [options]="directionOptions"
+              optionLabel="label" optionValue="value" appendTo="body" />
+          </div>
+        }
+
+        <div class="scene-form__colors">
+          <div class="scene-form__color">
+            <p-colorpicker inputId="scene-primary" formControlName="primaryColor" format="hex" appendTo="body" />
+            <label for="scene-primary">{{ form.controls.effect.value === "Radial" ? "Centre" : "Couleur 1" }}</label>
+          </div>
+          @if (form.controls.effect.value !== "Solid") {
+            <div class="scene-form__color">
+              <p-colorpicker inputId="scene-secondary" formControlName="secondaryColor" format="hex" appendTo="body" />
+              <label for="scene-secondary">{{ form.controls.effect.value === "Radial" ? "Bords" : "Couleur 2" }}</label>
+            </div>
+          }
+        </div>
+
+        <div class="scene-form__field">
+          <span id="scene-brightness-label">Luminosité : {{ form.controls.brightness.value }} %</span>
+          <p-slider formControlName="brightness" [min]="0" [max]="100" ariaLabelledBy="scene-brightness-label" />
+        </div>
+      </fieldset>
+    </div>
+
+    <section class="scene-form__preview" aria-labelledby="scene-preview-title">
+      <h3 id="scene-preview-title">Aperçu</h3>
+      @if (previewCells().length > 0) {
+        <app-scene-preview-component [cells]="previewCells()" [layout]="form.controls.layout.value"
+          [columns]="form.controls.columns.value" />
+      } @else {
+        <p class="app-muted">Nommez la scène et choisissez au moins 2 lumières pour voir l'aperçu.</p>
+      }
+    </section>
+
+    <div class="scene-form__actions">
+      <p-button label="Annuler" severity="secondary" [outlined]="true" [disabled]="isSaving()"
+        (onClick)="visible.set(false)" />
+      <p-button type="submit" [label]="isEditMode() ? 'Enregistrer' : 'Créer la scène'" icon="pi pi-check"
+        [loading]="isSaving()" [disabled]="isSaving()" />
+    </div>
+  </form>
+</p-dialog>
