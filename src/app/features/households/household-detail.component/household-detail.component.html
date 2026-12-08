@@ -58,6 +58,10 @@
       <div class="household-detail__meta">
         <p-tag [value]="isAdmin() ? 'Administrateur' : 'Membre'" [severity]="isAdmin() ? 'info' : 'secondary'" />
         <span class="app-muted">Créé le {{ current.createdAt | date: "dd/MM/yyyy" }}</span>
+        <a class="household-detail__routines" [routerLink]="['/households', current.id, 'routines']">
+          <i class="pi pi-bolt" aria-hidden="true"></i>
+          <span>Routines</span>
+        </a>
       </div>
     </section>
 

@@ -1,0 +1,128 @@
+<p-toast />
+<p-confirmdialog />
+
+<main class="routines app-page">
+  <header class="routines__topbar">
+    <a class="routines__link" [routerLink]="['/households', householdId()]">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      <span>{{ household()?.name ?? "Retour au foyer" }}</span>
+    </a>
+    <div class="routines__account">
+      <a class="routines__link" routerLink="/profile">
+        <i class="pi pi-user" aria-hidden="true"></i>
+        <span>Mon profil</span>
+      </a>
+      <app-logout-button />
+    </div>
+  </header>
+
+  <section class="routines__intro" aria-labelledby="routines-title">
+    <p class="routines__eyebrow">AUTOMATISATIONS</p>
+    <div class="routines__title-row">
+      <h1 id="routines-title" class="app-title">Routines</h1>
+      <div class="routines__title-actions">
+        <p-button label="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true"
+          [loading]="isLoading()" (onClick)="load()" />
+        @if (isAdmin()) {
+          <p-button label="Nouvelle routine" icon="pi pi-plus" (onClick)="openCreate()" />
+        }
+      </div>
+    </div>
+    <p class="app-muted">Quand un déclencheur survient, si les conditions sont réunies, alors les actions s'enchaînent.</p>
+  </section>
+
+  @if (isLoading() && routines().length === 0) {
+    <div class="routines__state" role="status">
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      <span>Chargement des routines…</span>
+    </div>
+  } @else if (routines().length === 0) {
+    <div class="routines__state">
+      <i class="pi pi-bolt routines__state-icon" aria-hidden="true"></i>
+      <strong>Aucune routine pour le moment</strong>
+      <span>{{ isAdmin() ? "Créez une première routine pour automatiser vos appareils." : "Un administrateur du foyer peut en créer." }}</span>
+    </div>
+  } @else {
+    <ul class="routines__list">
+      @for (routine of routines(); track routine.id) {
+        <li class="routine" [class.routine--disabled]="!routine.isEnabled">
+          <header class="routine__header">
+            <h2>{{ routine.name }}</h2>
+            <div class="routine__state">
+            @if (isAdmin()) {
+              <p-button [label]="routine.isEnabled ? 'Désactiver' : 'Activer'"
+                [icon]="routine.isEnabled ? 'pi pi-pause' : 'pi pi-check-circle'" severity="secondary" [outlined]="true"
+                size="small" [disabled]="busyRoutineId() !== null" (onClick)="setEnabled(routine, !routine.isEnabled)"
+                [ariaLabel]="(routine.isEnabled ? 'Désactiver' : 'Activer') + ' la routine ' + routine.name" />
+            }
+            <p-tag [value]="routine.isEnabled ? 'Active' : 'Désactivée'"
+              [severity]="routine.isEnabled ? 'info' : 'secondary'" />
+            </div>
+          </header>
+
+          <dl class="routine__steps">
+            <div>
+              <dt>Quand</dt>
+              <dd>{{ describeTrigger(routine.trigger) }}</dd>
+            </div>
+            @if (routine.conditions.length > 0) {
+              <div>
+                <dt>Si</dt>
+                <dd>
+                  @for (condition of routine.conditions; track $index; let last = $last) {
+                    {{ describeCondition(condition) }}{{ last ? "" : " et " }}
+                  }
+                </dd>
+              </div>
+            }
+            <div>
+              <dt>Alors</dt>
+              <dd>
+                <span class="routine__count">{{ routine.actionCount }} {{ routine.actionCount > 1 ? "actions" : "action" }}</span>
+                <ol class="routine__actions">
+                  @for (action of routine.actions; track $index) {
+                    <li>{{ action.deviceName ?? "Appareil supprimé" }} : {{ describeAction(action) }}</li>
+                  }
+                </ol>
+              </dd>
+            </div>
+          </dl>
+
+          <footer class="routine__footer">
+            <span class="routine__last">
+              @if (routine.lastRun; as last) {
+                Dernière exécution le {{ last.startedAt | date: "dd/MM 'à' HH:mm" }}
+                <p-tag [value]="statusLabels[last.status]" [severity]="statusSeverity(last)" />
+              } @else {
+                Jamais exécutée
+              }
+            </span>
+            <div class="routine__buttons">
+              <p-button label="Lancer" icon="pi pi-play" [loading]="busyRoutineId() === routine.id"
+                [disabled]="busyRoutineId() !== null" (onClick)="run(routine)"
+                [ariaLabel]="'Lancer la routine ' + routine.name" />
+              <p-button label="Historique" icon="pi pi-history" severity="secondary" [text]="true"
+                (onClick)="openHistory(routine)" [ariaLabel]="'Historique de la routine ' + routine.name" />
+              @if (isAdmin()) {
+                <p-button label="Modifier" icon="pi pi-pencil" severity="secondary" [text]="true"
+                  [disabled]="busyRoutineId() !== null" (onClick)="openEdit(routine)"
+                  [ariaLabel]="'Modifier la routine ' + routine.name" />
+                <p-button label="Supprimer" icon="pi pi-trash" severity="danger" [text]="true"
+                  [disabled]="busyRoutineId() !== null" (onClick)="confirmDelete(routine)"
+                  [ariaLabel]="'Supprimer la routine ' + routine.name" />
+              }
+            </div>
+          </footer>
+        </li>
+      }
+    </ul>
+  }
+</main>
+
+@if (isAdmin()) {
+  <app-routine-form-component [householdId]="householdId()" [devices]="devices()" [routine]="editedRoutine()"
+    [(visible)]="isFormVisible" (saved)="onSaved($event)" />
+}
+@if (historyRoutine(); as routine) {
+  <app-routine-history-component [routine]="routine" [run]="historyRun()" [(visible)]="isHistoryVisible" />
+}

@@ -1,0 +1,35 @@
+<p-dialog [header]="(run() ? 'Résultat : ' : 'Historique : ') + routine().name" [modal]="true"
+  [visible]="visible()" (visibleChange)="visible.set($event)" [draggable]="false"
+  [style]="{ width: 'min(38rem, 94vw)' }">
+  @if (isLoading()) {
+    <p class="app-muted" role="status">Chargement de l'historique…</p>
+  } @else if (runs().length === 0) {
+    <p class="app-muted">Cette routine ne s'est encore jamais exécutée.</p>
+  } @else {
+    <ol class="runs">
+      @for (item of runs(); track item.id) {
+        <li class="run">
+          <div class="run__header">
+            <time [attr.datetime]="item.startedAt">{{ item.startedAt | date: "dd/MM/yyyy HH:mm:ss" }}</time>
+            <span class="app-muted">{{ originLabels[item.origin] }}</span>
+            <p-tag [value]="statusLabels[item.status]" [severity]="severity(item.status)" />
+          </div>
+          @if (item.message) {
+            <p class="run__message">{{ item.message }}</p>
+          }
+          @if (item.results.length > 0) {
+            <ul class="run__results">
+              @for (result of item.results; track $index) {
+                <li [class.run__result--failed]="!result.success">
+                  <i [class]="result.success ? 'pi pi-check' : 'pi pi-times'" aria-hidden="true"></i>
+                  <strong>{{ result.deviceName }}</strong> — {{ result.message }}
+                  <span class="app-visually-hidden-text">{{ result.success ? "(réussi)" : "(échec)" }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </li>
+      }
+    </ol>
+  }
+</p-dialog>

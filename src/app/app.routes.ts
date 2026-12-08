@@ -24,6 +24,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: 'households/:householdId/routines',
+    loadComponent: () => import('./shared/pages/routines/routines').then((page) => page.RoutinesPage),
+    canActivate: [authGuard],
+  },
+  {
     path: 'households/:householdId/rooms/:roomId',
     loadComponent: () =>
       import('./shared/pages/room-detail/room-detail').then((page) => page.RoomDetailPage),
