@@ -1,0 +1,66 @@
+<p-toast />
+
+<main class="household-detail app-page">
+  <header class="household-detail__topbar">
+    <a class="household-detail__back" routerLink="/households">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      <span>Mes foyers</span>
+    </a>
+    <span class="household-detail__context">ESPACE DOMOTIQUE</span>
+  </header>
+
+  @if (isLoading()) {
+    <div class="household-detail__state" role="status">
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      <span>Chargement du foyer…</span>
+    </div>
+  } @else if (household(); as current) {
+    <section class="household-detail__intro" aria-labelledby="household-title">
+      <p class="household-detail__eyebrow">FOYER</p>
+
+      @if (isEditing()) {
+        <form class="household-detail__rename" (ngSubmit)="renameHousehold()">
+          <input pInputText id="household-rename" type="text" [formControl]="nameControl" maxlength="100"
+            autocomplete="off" aria-label="Nouveau nom du foyer"
+            [attr.aria-invalid]="nameControl.invalid && nameControl.touched"
+            aria-describedby="household-rename-error" (keydown.escape)="cancelEditing()" />
+          <p-button type="submit" label="Enregistrer" icon="pi pi-check"
+            [loading]="isSaving()" [disabled]="isSaving()" />
+          <p-button label="Annuler" severity="secondary" [outlined]="true" [disabled]="isSaving()"
+            (onClick)="cancelEditing()" />
+        </form>
+        @if (nameControl.touched && nameControl.invalid) {
+          <small id="household-rename-error" class="household-detail__error" role="alert">
+            @if (nameControl.hasError("maxlength")) {
+              Le nom ne doit pas dépasser 100 caractères.
+            } @else {
+              Le nom du foyer est obligatoire.
+            }
+          </small>
+        }
+      } @else {
+        <div class="household-detail__title-row">
+          <h1 id="household-title" class="app-title">{{ current.name }}</h1>
+          @if (isAdmin()) {
+            <p-button label="Renommer" icon="pi pi-pencil" severity="secondary" [text]="true"
+              (onClick)="startEditing()" ariaLabel="Renommer le foyer" />
+          }
+        </div>
+      }
+
+      <div class="household-detail__meta">
+        <p-tag [value]="isAdmin() ? 'Administrateur' : 'Membre'" [severity]="isAdmin() ? 'info' : 'secondary'" />
+        <span class="app-muted">Créé le {{ current.createdAt | date: "dd/MM/yyyy" }}</span>
+      </div>
+    </section>
+
+    <app-room-list-component [householdId]="current.id" [isAdmin]="isAdmin()" />
+  } @else {
+    <div class="household-detail__state">
+      <i class="pi pi-home household-detail__state-icon" aria-hidden="true"></i>
+      <strong>Foyer introuvable</strong>
+      <span>Ce foyer n'existe pas ou vous n'en êtes pas membre.</span>
+      <a class="household-detail__back" routerLink="/households">Retour à mes foyers</a>
+    </div>
+  }
+</main>

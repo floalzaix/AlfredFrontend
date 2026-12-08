@@ -55,4 +55,6 @@
 
 .household-card__selected { display:inline-flex; align-items:center; gap:.35rem; margin-bottom:.55rem; color:var(--app-primary); font-size:.72rem; font-weight:700; }
 .household-card:has(.household-card__selected) { border-color:var(--app-primary); }
-\n.household-card__actions { display:flex; align-items:center; gap:.25rem; }\n@media(max-width:480px) { .household-card__actions { width:100%; justify-content:space-between; } }\n
+
+.household-card__actions { display:flex; align-items:center; gap:.25rem; }
+@media(max-width:480px) { .household-card__actions { width:100%; justify-content:space-between; } }

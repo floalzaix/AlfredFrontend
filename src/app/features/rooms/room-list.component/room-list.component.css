@@ -1,0 +1,33 @@
+:host { display: block; width: 100%; }
+
+.rooms { display: flex; flex-direction: column; gap: var(--app-space-4); }
+.rooms__heading { display: flex; justify-content: space-between; align-items: center; gap: var(--app-space-4); }
+.rooms__heading h2 { margin: 0 0 var(--app-space-1); font-size: 1.15rem; color: var(--app-text); }
+.rooms__heading p { margin: 0; font-size: .875rem; }
+
+.rooms__create { display: flex; align-items: start; gap: var(--app-space-2); padding: var(--app-space-4); border: 1px solid var(--app-border); background: var(--app-surface-elevated); }
+.rooms__create p-floatlabel { flex: 1; }
+:host ::ng-deep .rooms__create .p-floatlabel,
+:host ::ng-deep .rooms__create .p-inputtext { display: block; width: 100%; }
+.rooms__error { color: var(--p-red-500); }
+
+.rooms__state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--app-space-2); min-height: 10rem; padding: var(--app-space-6); border: 1px dashed var(--app-border); text-align: center; color: var(--app-text-muted); }
+.rooms__state strong { color: var(--app-text); }
+.rooms__state-icon { font-size: 1.4rem; color: var(--app-primary); }
+
+.rooms__list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border: 1px solid var(--app-border); background: var(--app-surface-elevated); }
+.room { display: flex; align-items: center; gap: var(--app-space-3); min-height: 3.75rem; padding: var(--app-space-2) var(--app-space-4); }
+.room + .room { border-top: 1px solid var(--app-border); }
+.room__icon { color: var(--app-primary); }
+.room__body { display: flex; flex: 1; min-width: 0; align-items: baseline; gap: var(--app-space-3); }
+.room__name { color: var(--app-text); font-weight: 600; overflow-wrap: anywhere; }
+.room__meta { font-size: .8rem; white-space: nowrap; }
+.room__actions { display: flex; gap: var(--app-space-1); }
+.room__edit { display: flex; flex: 1; align-items: center; gap: var(--app-space-1); }
+.room__edit input { flex: 1; min-width: 0; }
+
+@media (max-width: 480px) {
+  .rooms__heading { flex-direction: column; align-items: flex-start; }
+  .rooms__create { flex-direction: column; align-items: stretch; }
+  .room__body { flex-direction: column; gap: 0; }
+}

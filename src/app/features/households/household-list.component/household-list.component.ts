@@ -4,6 +4,7 @@ import { ButtonModule } from "primeng/button";
 import { TagModule } from "primeng/tag";
 import { ToastModule } from "primeng/toast";
 import { MessageService } from "primeng/api";
+import { Router } from "@angular/router";
 import { CreateHouseholdComponent } from "../create-household.component/create-household.component";
 import { ApiError } from "../../../core/models/error";
 import { HouseholdListItem } from "../household.dto";
@@ -18,6 +19,7 @@ import { HouseholdsService } from "../households.service";
 export class HouseholdListComponent implements OnInit {
   private readonly householdsService = inject(HouseholdsService);
   private readonly toastService = inject(MessageService);
+  private readonly router = inject(Router);
 
   readonly households = signal<HouseholdListItem[]>([]);
   readonly selectedHousehold = signal<string | null>(null);
@@ -50,8 +52,10 @@ export class HouseholdListComponent implements OnInit {
     });
   }
 
+  // Selecting a household opens its page (rename, rooms).
   public selectHousehold(householdId: string): void {
     this.selectedHousehold.set(householdId);
+    void this.router.navigate(["/households", householdId]);
   }
 
   public deleteHousehold(household: HouseholdListItem): void {
