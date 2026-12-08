@@ -5,13 +5,14 @@ import { TagModule } from "primeng/tag";
 import { ToastModule } from "primeng/toast";
 import { MessageService } from "primeng/api";
 import { Router, RouterLink } from "@angular/router";
+import { DialogModule } from "primeng/dialog";
 import { CreateHouseholdComponent } from "../create-household.component/create-household.component";
 import { ApiError } from "../../../core/models/error";
 import { HouseholdListItem } from "../household.dto";
 import { HouseholdsService } from "../households.service";
 
 @Component({
-  imports: [ButtonModule, TagModule, ToastModule, DatePipe, CreateHouseholdComponent, RouterLink],
+  imports: [ButtonModule, TagModule, ToastModule, DialogModule, DatePipe, CreateHouseholdComponent, RouterLink],
   selector: "app-household-list-component",
   styleUrl: "./household-list.component.css",
   templateUrl: "./household-list.component.html",
@@ -26,6 +27,63 @@ export class HouseholdListComponent implements OnInit {
   readonly isLoading = signal(true);
   readonly hasLoaded = signal(false);
   readonly deletingHouseholdId = signal<string | null>(null);
+  readonly leavingHouseholdId = signal<string | null>(null);
+  readonly householdToLeave = signal<HouseholdListItem | null>(null);
+
+  // Darker red keeps the leave controls at AA contrast in the light theme.
+  readonly leaveButtonTokens = {
+    root: {
+      danger: {
+        background: "light-dark({red.700}, {red.400})",
+        hoverBackground: "light-dark({red.800}, {red.300})",
+        activeBackground: "light-dark({red.900}, {red.200})",
+        borderColor: "light-dark({red.700}, {red.400})",
+        hoverBorderColor: "light-dark({red.800}, {red.300})",
+        activeBorderColor: "light-dark({red.900}, {red.200})",
+      },
+    },
+    text: { danger: { color: "light-dark({red.700}, {red.400})" } },
+  };
+
+  //
+  //   Methods
+  //
+
+  public confirmLeaveHousehold(): void {
+    const household = this.householdToLeave();
+    if (!household || this.leavingHouseholdId() !== null || this.deletingHouseholdId() !== null) {
+      return;
+    }
+
+    this.leavingHouseholdId.set(household.id);
+    this.householdsService.leaveHousehold(household.id).subscribe({
+      next: () => {
+        // Remove stale access immediately, even if a subsequent refresh fails.
+        this.households.update((households) => households.filter((item) => item.id !== household.id));
+        if (this.selectedHousehold() === household.id) {
+          this.selectedHousehold.set(null);
+        }
+        this.householdToLeave.set(null);
+        this.leavingHouseholdId.set(null);
+        this.toastService.add({
+          severity: "success",
+          summary: "Foyer quitté",
+          detail: `Vous n'avez plus accès au foyer « ${household.name} ».`,
+          life: 5000,
+        });
+      },
+      error: (error: ApiError) => {
+        this.leavingHouseholdId.set(null);
+        this.householdToLeave.set(null);
+        this.toastService.add({
+          severity: "error",
+          summary: error.title,
+          detail: error.detail,
+          life: 10000,
+        });
+      },
+    });
+  }
 
   ngOnInit(): void {
     this.loadHouseholds();
@@ -59,7 +117,7 @@ export class HouseholdListComponent implements OnInit {
   }
 
   public deleteHousehold(household: HouseholdListItem): void {
-    if (household.role !== "Admin" || this.deletingHouseholdId() !== null) {
+    if (household.role !== "Admin" || this.deletingHouseholdId() !== null || this.leavingHouseholdId() !== null) {
       return;
     }
 
