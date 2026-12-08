@@ -8,12 +8,13 @@ import { InputTextModule } from "primeng/inputtext";
 import { TagModule } from "primeng/tag";
 import { ToastModule } from "primeng/toast";
 import { ApiError } from "../../../core/models/error";
+import { DeviceListComponent } from "../../devices/device-list.component/device-list.component";
 import { RoomListComponent } from "../../rooms/room-list.component/room-list.component";
 import { HouseholdListItem } from "../household.dto";
 import { HouseholdsService } from "../households.service";
 
 /**
- * One household: its header and its rooms.
+ * One household: its header, its rooms and its devices.
  *
  * FOY-03: an admin renames the household inline. The rename
  * control is only shown to admins; a member who calls the API
@@ -23,6 +24,7 @@ import { HouseholdsService } from "../households.service";
   imports: [
     ButtonModule,
     DatePipe,
+    DeviceListComponent,
     InputTextModule,
     ReactiveFormsModule,
     RoomListComponent,

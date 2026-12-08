@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal } from "@angular/core";
+import { Component, effect, inject, input, output, signal } from "@angular/core";
 import { FormControl, ReactiveFormsModule, Validators } from "@angular/forms";
 import { ConfirmationService, MessageService } from "primeng/api";
 import { ButtonModule } from "primeng/button";
@@ -43,6 +43,8 @@ export class RoomListComponent {
 
   readonly householdId = input.required<string>();
   readonly isAdmin = input(false);
+  // Lets the page refresh the room names shown on the devices.
+  readonly roomsChanged = output<void>();
 
   //
   //   State
@@ -107,6 +109,7 @@ export class RoomListComponent {
             detail: `La pièce « ${room.name} » a été ajoutée au foyer.`,
             life: 5000,
           });
+          this.roomsChanged.emit();
           this.loadRooms();
         },
         error: (error: ApiError) => {
@@ -151,6 +154,7 @@ export class RoomListComponent {
           detail: `La pièce s'appelle maintenant « ${renamed.name} ».`,
           life: 5000,
         });
+        this.roomsChanged.emit();
       },
       error: (error: ApiError) => {
         this.busyRoomId.set(null);
@@ -189,6 +193,7 @@ export class RoomListComponent {
           detail: `La pièce « ${room.name} » a été supprimée.`,
           life: 5000,
         });
+        this.roomsChanged.emit();
       },
       error: (error: ApiError) => {
         this.busyRoomId.set(null);

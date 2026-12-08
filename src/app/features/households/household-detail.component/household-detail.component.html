@@ -58,7 +58,12 @@
       </div>
     </section>
 
-    <app-room-list-component [householdId]="current.id" [isAdmin]="isAdmin()" />
+    <div class="household-detail__sections">
+      <app-room-list-component #roomList [householdId]="current.id" [isAdmin]="isAdmin()"
+        (roomsChanged)="deviceList.load()" />
+      <app-device-list-component #deviceList [householdId]="current.id" [isAdmin]="isAdmin()"
+        (devicesChanged)="roomList.loadRooms()" />
+    </div>
   } @else {
     <div class="household-detail__state">
       <i class="pi pi-home household-detail__state-icon" aria-hidden="true"></i>
