@@ -65,7 +65,8 @@
             </form>
           } @else {
             <div class="room__body">
-              <span class="room__name">{{ room.name }}</span>
+              <a class="room__name" [routerLink]="['/households', householdId(), 'rooms', room.id]"
+                [attr.aria-label]="'Voir les appareils de la pièce ' + room.name">{{ room.name }}</a>
               <span class="room__meta app-muted">
                 {{ room.deviceCount }} {{ room.deviceCount > 1 ? "appareils" : "appareil" }}
               </span>

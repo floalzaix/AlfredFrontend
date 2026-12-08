@@ -20,7 +20,9 @@
 .room + .room { border-top: 1px solid var(--app-border); }
 .room__icon { color: var(--app-primary); }
 .room__body { display: flex; flex: 1; min-width: 0; align-items: baseline; gap: var(--app-space-3); }
-.room__name { color: var(--app-text); font-weight: 600; overflow-wrap: anywhere; }
+.room__name { color: var(--app-text); font-weight: 600; overflow-wrap: anywhere; text-decoration: none; }
+.room__name:hover { color: var(--app-primary); text-decoration: underline; }
+.room__name:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 2px; }
 .room__meta { font-size: .8rem; white-space: nowrap; }
 .room__actions { display: flex; gap: var(--app-space-1); }
 .room__edit { display: flex; flex: 1; align-items: center; gap: var(--app-space-1); }

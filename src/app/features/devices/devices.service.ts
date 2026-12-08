@@ -14,7 +14,7 @@ import {
 } from "./device.dto";
 
 /**
- * Devices of a household (APP-01 to APP-06).
+ * Devices of a household (APP-01 to APP-06, PIE-03/04/06).
  *
  * Every member lists the devices; only a household admin can
  * connect, edit or remove one (the API answers 403 otherwise).
@@ -66,6 +66,16 @@ export class DevicesService {
       .put<unknown>({
         endpoint: `${DevicesService.devicesEndpoint(householdId)}/${deviceId}`,
         json: payload,
+      })
+      .pipe(map((response) => DeviceSchema.parse(response)));
+  }
+
+  // PIE-03 / PIE-06: null roomId takes the device out of its room.
+  public moveDevice(householdId: string, deviceId: string, roomId: string | null): Observable<Device> {
+    return this.httpClient
+      .put<unknown>({
+        endpoint: `${DevicesService.devicesEndpoint(householdId)}/${deviceId}/room`,
+        json: { roomId },
       })
       .pipe(map((response) => DeviceSchema.parse(response)));
   }

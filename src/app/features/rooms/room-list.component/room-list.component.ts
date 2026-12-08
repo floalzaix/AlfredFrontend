@@ -4,6 +4,7 @@ import { ConfirmationService, MessageService } from "primeng/api";
 import { ButtonModule } from "primeng/button";
 import { ConfirmDialogModule } from "primeng/confirmdialog";
 import { FloatLabelModule } from "primeng/floatlabel";
+import { RouterLink } from "@angular/router";
 import { InputTextModule } from "primeng/inputtext";
 import { ApiError } from "../../../core/models/error";
 import { RoomSummary } from "../room.dto";
@@ -26,6 +27,7 @@ import { RoomsService } from "../rooms.service";
     FloatLabelModule,
     InputTextModule,
     ReactiveFormsModule,
+    RouterLink,
   ],
   providers: [ConfirmationService],
   selector: "app-room-list-component",
