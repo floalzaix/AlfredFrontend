@@ -34,3 +34,4 @@
     padding: 1rem;
   }
 }
+.catalog__color { display: flex; align-items: center; gap: var(--app-space-2); }

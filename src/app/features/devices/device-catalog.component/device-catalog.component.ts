@@ -9,6 +9,7 @@ import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { TagModule } from 'primeng/tag';
 import { ToastModule } from 'primeng/toast';
 import { ApiError } from '../../../core/models/error';
@@ -36,6 +37,7 @@ import {
     TableModule,
     TagModule,
     ToastModule,
+    ToggleSwitchModule,
   ],
   providers: [MessageService, ConfirmationService],
   templateUrl: './device-catalog.component.html',
@@ -88,6 +90,7 @@ export class DeviceCatalogComponent implements OnInit {
     }),
     type: new FormControl<DeviceType | null>(null, Validators.required),
     protocol: new FormControl<DeviceProtocol | null>(null, Validators.required),
+    supportsColor: new FormControl(false, { nonNullable: true }),
   });
 
   //
@@ -126,18 +129,25 @@ export class DeviceCatalogComponent implements OnInit {
       manufacturer: entry?.manufacturer ?? '',
       type: entry?.type ?? null,
       protocol: entry?.protocol ?? null,
+      supportsColor: entry?.supportsColor ?? false,
     });
     this.isFormVisible.set(true);
   }
 
   public save(): void {
     this.form.markAllAsTouched();
-    const { name, manufacturer, type, protocol } = this.form.getRawValue();
+    const { name, manufacturer, type, protocol, supportsColor } = this.form.getRawValue();
     if (this.form.invalid || !type || !protocol || this.isSaving()) return;
     const editing = this.editedEntry() !== null;
     this.isSaving.set(true);
     this.service
-      .saveCatalogEntry(this.editedEntry()?.id ?? null, { name, manufacturer, type, protocol })
+      .saveCatalogEntry(this.editedEntry()?.id ?? null, {
+        name,
+        manufacturer,
+        type,
+        protocol,
+        supportsColor: type === 'Light' && supportsColor,
+      })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (entry) => {

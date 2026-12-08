@@ -7,6 +7,8 @@ import {
   ConnectDeviceRequest,
   ConnectDeviceRequestSchema,
   Device,
+  DeviceCommand,
+  DeviceCommandSchema,
   DeviceListSchema,
   DeviceSchema,
   ManagedCatalogEntry,
@@ -19,10 +21,10 @@ import {
 } from './device.dto';
 
 /**
- * Devices of a household (APP-01 to APP-06, PIE-03/04/06).
+ * Devices of a household (APP-01 to APP-06, PIE-03/04/06, CTL-01 to CTL-04).
  *
- * Every member lists the devices; only a household admin can
- * connect, edit or remove one (the API answers 403 otherwise).
+ * Every member lists and controls the devices; only a household
+ * admin can connect, edit or remove one (the API answers 403 otherwise).
  * Status and values come from the protocol layer: the UI does not
  * know whether a device is simulated (APP-04).
  */
@@ -78,6 +80,25 @@ export class DevicesService {
     return this.httpClient
       .get<unknown>(DevicesService.devicesEndpoint(householdId))
       .pipe(map((response) => DeviceListSchema.parse(response)));
+  }
+
+  // CTL-04: current state of one device.
+  public getDevice(householdId: string, deviceId: string): Observable<Device> {
+    return this.httpClient
+      .get<unknown>(`${DevicesService.devicesEndpoint(householdId)}/${deviceId}`)
+      .pipe(map((response) => DeviceSchema.parse(response)));
+  }
+
+  // CTL-01 to CTL-03: returns the device with its new state.
+  // 409 when the device is offline, 400 when it cannot do that.
+  public sendCommand(householdId: string, deviceId: string, command: DeviceCommand): Observable<Device> {
+    const payload = DeviceCommandSchema.parse(command);
+    return this.httpClient
+      .post<unknown>({
+        endpoint: `${DevicesService.devicesEndpoint(householdId)}/${deviceId}/commands`,
+        json: payload,
+      })
+      .pipe(map((response) => DeviceSchema.parse(response)));
   }
 
   // APP-02

@@ -23,10 +23,17 @@
     @for (reading of device().readings; track reading.key) {
       <div>
         <dt>{{ readingLabel(reading) }}</dt>
-        <dd>{{ readingValue(reading) }}</dd>
+        <dd>
+          @if (reading.key === "color") {
+            <span class="device__swatch" [style.background]="reading.value" aria-hidden="true"></span>
+          }
+          {{ readingValue(reading) }}
+        </dd>
       </div>
     }
   </dl>
+
+  <app-device-controls-component [device]="device()" (updated)="deviceUpdated.emit($event)" />
 
   @if (device().description) {
     <p class="device__description app-muted">{{ device().description }}</p>

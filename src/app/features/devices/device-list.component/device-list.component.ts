@@ -1,8 +1,9 @@
 import { Component, effect, inject, input, output, signal } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { ConfirmationService, MessageService } from "primeng/api";
 import { ButtonModule } from "primeng/button";
 import { ConfirmDialogModule } from "primeng/confirmdialog";
-import { forkJoin } from "rxjs";
+import { forkJoin, interval } from "rxjs";
 import { ApiError } from "../../../core/models/error";
 import { RoomSummary } from "../../rooms/room.dto";
 import { RoomsService } from "../../rooms/rooms.service";
@@ -18,8 +19,13 @@ import { DevicesService } from "../devices.service";
  * - APP-02 / APP-05: an admin connects or edits a device (dialog).
  * - APP-06: an admin removes a device after confirmation.
  *
+ * - CTL-01 to CTL-04: every member controls the devices; states are
+ *   refreshed every 15 s so they match the real devices.
+ *
  * Emits devicesChanged so the page can refresh the room counters.
  */
+const DEVICE_REFRESH_MS = 15_000;
+
 @Component({
   imports: [ButtonModule, ConfirmDialogModule, DeviceCardComponent, DeviceFormComponent],
   providers: [ConfirmationService],
@@ -58,6 +64,11 @@ export class DeviceListComponent {
 
   constructor() {
     effect(() => this.load(this.householdId()));
+
+    // CTL-04: keep the displayed states up to date while the tab is visible.
+    interval(DEVICE_REFRESH_MS)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.refreshStates());
   }
 
   //
@@ -80,6 +91,28 @@ export class DeviceListComponent {
         this.isLoading.set(false);
         this.showError(error);
       },
+    });
+  }
+
+  // After a command (CTL-01 to CTL-03): show the device's new state.
+  public replaceDevice(updated: Device): void {
+    this.devices.update((devices) =>
+      devices.map((device) => (device.id === updated.id ? updated : device)),
+    );
+  }
+
+  /**
+   * Silent background refresh: errors are not toasted every 15 s, the
+   * "Actualiser" button reports them.
+   */
+  private refreshStates(): void {
+    if (document.visibilityState !== "visible" || this.isLoading()) {
+      return;
+    }
+
+    this.devicesService.getDevices(this.householdId()).subscribe({
+      next: (devices) => this.devices.set(devices),
+      error: () => undefined,
     });
   }
 

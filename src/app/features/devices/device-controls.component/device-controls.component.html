@@ -1,0 +1,49 @@
+@if (hasControls()) {
+  <div class="controls" role="group" [attr.aria-label]="'Commandes de ' + device().name">
+    @if (!isOnline()) {
+      <p class="controls__offline" role="status">
+        <i class="pi pi-ban" aria-hidden="true"></i>
+        Appareil hors ligne : les commandes sont indisponibles.
+      </p>
+    }
+
+    @if (hasPower()) {
+      <div class="controls__row">
+        <label [for]="'power-' + device().id">{{ power.value ? "Allumé" : "Éteint" }}</label>
+        <p-toggleswitch [inputId]="'power-' + device().id" [formControl]="power"
+          [ariaLabel]="'Allumer ou éteindre ' + device().name" />
+      </div>
+    }
+
+    @if (hasBrightness()) {
+      <div class="controls__row controls__row--slider">
+        <span [id]="'brightness-label-' + device().id">Luminosité</span>
+        <p-slider [formControl]="brightness" [min]="0" [max]="100" [step]="1"
+          [ariaLabelledBy]="'brightness-label-' + device().id" />
+        <span class="controls__value">{{ brightness.value }} %</span>
+      </div>
+    }
+
+    @if (hasColor()) {
+      <div class="controls__row">
+        <label [for]="'color-' + device().id">Couleur</label>
+        <p-colorpicker [inputId]="'color-' + device().id" [formControl]="color" format="hex" appendTo="body" />
+      </div>
+    }
+
+    @if (hasPosition()) {
+      <div class="controls__row controls__row--slider">
+        <span [id]="'position-label-' + device().id">Ouverture</span>
+        <p-slider [formControl]="position" [min]="0" [max]="100" [step]="5"
+          [ariaLabelledBy]="'position-label-' + device().id" />
+        <span class="controls__value">{{ position.value }} %</span>
+      </div>
+      <div class="controls__shortcuts">
+        <p-button label="Fermer" icon="pi pi-angle-double-down" severity="secondary" [outlined]="true"
+          size="small" [disabled]="!isOnline() || isSending()" (onClick)="setPosition(0)" />
+        <p-button label="Ouvrir" icon="pi pi-angle-double-up" severity="secondary" [outlined]="true"
+          size="small" [disabled]="!isOnline() || isSending()" (onClick)="setPosition(100)" />
+      </div>
+    }
+  </div>
+}

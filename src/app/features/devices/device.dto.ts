@@ -25,6 +25,17 @@ export const UpdateDeviceRequestSchema = ConnectDeviceRequestSchema.omit({
   compatibleDeviceId: true,
 });
 
+// CTL-01 to CTL-03: POST /households/{id}/devices/{deviceId}/commands
+// (only the values to change; same bounds as the API).
+export const DeviceCommandSchema = z
+  .object({
+    power: z.boolean().optional(),
+    brightness: z.number().int().min(0).max(100).optional(),
+    color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+    position: z.number().int().min(0).max(100).optional(),
+  })
+  .refine((command) => Object.keys(command).length > 0);
+
 //
 //   Responses
 //
@@ -36,6 +47,7 @@ export const CompatibleDeviceSchema = z.object({
   manufacturer: z.string(),
   type: DeviceTypeSchema,
   protocol: DeviceProtocolSchema,
+  supportsColor: z.boolean(),
 });
 
 export const CompatibleDeviceListSchema = z.array(CompatibleDeviceSchema);
@@ -69,6 +81,7 @@ export type DeviceType = z.infer<typeof DeviceTypeSchema>;
 export type DeviceProtocol = z.infer<typeof DeviceProtocolSchema>;
 export type ConnectDeviceRequest = z.infer<typeof ConnectDeviceRequestSchema>;
 export type UpdateDeviceRequest = z.infer<typeof UpdateDeviceRequestSchema>;
+export type DeviceCommand = z.infer<typeof DeviceCommandSchema>;
 export type CompatibleDevice = z.infer<typeof CompatibleDeviceSchema>;
 export type DeviceReading = z.infer<typeof DeviceReadingSchema>;
 export type Device = z.infer<typeof DeviceSchema>;
@@ -102,13 +115,14 @@ export const DEVICE_PROTOCOL_LABELS: Record<DeviceProtocol, string> = {
 };
 
 export const DEVICE_READING_LABELS: Record<string, string> = {
-  power: 'État',
-  brightness: 'Luminosité',
-  position: 'Ouverture',
-  temperature: 'Température',
-  humidity: 'Humidité',
-  consumption: 'Consommation',
-  target: 'Consigne',
+  power: "État",
+  brightness: "Luminosité",
+  position: "Ouverture",
+  temperature: "Température",
+  humidity: "Humidité",
+  consumption: "Consommation",
+  target: "Consigne",
+  color: "Couleur",
 };
 
 //
@@ -120,6 +134,8 @@ export const SaveCatalogEntrySchema = z.object({
   manufacturer: z.string().trim().min(1).max(100),
   type: DeviceTypeSchema,
   protocol: DeviceProtocolSchema,
+  // CTL-02: color lights; the API ignores it for other types.
+  supportsColor: z.boolean().optional(),
 });
 export const ManagedCatalogEntrySchema = CompatibleDeviceSchema.extend({ isActive: z.boolean() });
 export const ManagedCatalogListSchema = z.array(ManagedCatalogEntrySchema);

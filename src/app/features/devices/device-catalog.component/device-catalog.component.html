@@ -193,6 +193,12 @@
         <small role="alert">Choisissez un protocole.</small>
       }
     </div>
+    @if (form.controls.type.value === 'Light') {
+      <div class="catalog__color">
+        <p-toggleswitch inputId="catalog-supports-color" formControlName="supportsColor" />
+        <label for="catalog-supports-color">Lumière couleur (réglage de la couleur, CTL-02)</label>
+      </div>
+    }
     <div class="catalog__actions">
       <p-button
         label="Annuler"

@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, input, signal } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { RouterLink } from "@angular/router";
 import { MessageService } from "primeng/api";
@@ -6,7 +7,7 @@ import { ButtonModule } from "primeng/button";
 import { DialogModule } from "primeng/dialog";
 import { SelectModule } from "primeng/select";
 import { ToastModule } from "primeng/toast";
-import { forkJoin } from "rxjs";
+import { forkJoin, interval } from "rxjs";
 import { ApiError } from "../../../core/models/error";
 import { DeviceCardComponent } from "../../devices/device-card.component/device-card.component";
 import { Device } from "../../devices/device.dto";
@@ -15,6 +16,8 @@ import { HouseholdListItem } from "../../households/household.dto";
 import { HouseholdsService } from "../../households/households.service";
 import { RoomSummary } from "../room.dto";
 import { RoomsService } from "../rooms.service";
+
+const DEVICE_REFRESH_MS = 15_000;
 
 interface SelectOption {
   label: string;
@@ -31,6 +34,8 @@ interface SelectOption {
  *   a time).
  * - PIE-06: an admin moves a device to another room or takes it out
  *   of the room. The device keeps its id, hence its history.
+ * - CTL-01 to CTL-04: every member controls the room's devices; their
+ *   states are refreshed every 15 s.
  */
 @Component({
   imports: [
@@ -107,6 +112,10 @@ export class RoomDetailComponent {
 
   constructor() {
     effect(() => this.load(this.householdId()));
+
+    interval(DEVICE_REFRESH_MS)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.refreshStates());
   }
 
   //
@@ -134,6 +143,25 @@ export class RoomDetailComponent {
         this.isLoading.set(false);
         this.showError(error);
       },
+    });
+  }
+
+  // After a command (CTL-01 to CTL-03): show the device's new state.
+  public replaceDevice(updated: Device): void {
+    this.householdDevices.update((devices) =>
+      devices.map((device) => (device.id === updated.id ? updated : device)),
+    );
+  }
+
+  // CTL-04: silent background refresh ("Actualiser" reports errors).
+  private refreshStates(): void {
+    if (document.visibilityState !== "visible" || this.isLoading()) {
+      return;
+    }
+
+    this.devicesService.getDevices(this.householdId()).subscribe({
+      next: (devices) => this.householdDevices.set(devices),
+      error: () => undefined,
     });
   }
 
