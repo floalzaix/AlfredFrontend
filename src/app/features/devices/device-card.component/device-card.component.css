@@ -11,6 +11,7 @@
 .device__facts div { min-width: 0; }
 .device__facts dt { color: var(--app-text-muted); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .device__facts dd { margin: 0; color: var(--app-text); font-weight: 600; overflow-wrap: anywhere; }
+.device__swatch { display: inline-block; width: .85rem; height: .85rem; margin-right: .3rem; vertical-align: -.1rem; border: 1px solid var(--app-border); }
 .device__description { margin: 0; font-size: .85rem; overflow-wrap: anywhere; }
 
 /* Hidden when the parent projects no action (e.g. for members). */

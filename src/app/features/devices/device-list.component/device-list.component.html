@@ -34,7 +34,7 @@
     <ul class="devices__grid">
       @for (device of devices(); track device.id) {
         <li>
-          <app-device-card-component [device]="device">
+          <app-device-card-component [device]="device" (deviceUpdated)="replaceDevice($event)">
             @if (isAdmin()) {
               <ng-container ngProjectAs="[deviceActions]">
                 <p-button label="Modifier" icon="pi pi-pencil" severity="secondary" [text]="true"
