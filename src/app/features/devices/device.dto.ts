@@ -1,12 +1,12 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 //
 //   Enums (sent as strings by the API)
 //
 
-export const DeviceTypeSchema = z.enum(["Light", "Shutter", "Sensor", "Plug", "Thermostat"]);
-export const DeviceProtocolSchema = z.enum(["Zigbee", "ZWave", "Wifi", "Mqtt", "Matter"]);
-export const DeviceStatusSchema = z.enum(["Online", "Offline"]);
+export const DeviceTypeSchema = z.enum(['Light', 'Shutter', 'Sensor', 'Plug', 'Thermostat']);
+export const DeviceProtocolSchema = z.enum(['Zigbee', 'ZWave', 'Wifi', 'Mqtt', 'Matter']);
+export const DeviceStatusSchema = z.enum(['Online', 'Offline']);
 
 //
 //   Requests
@@ -21,7 +21,9 @@ export const ConnectDeviceRequestSchema = z.object({
 });
 
 // APP-05: PUT /households/{id}/devices/{deviceId} (null roomId = no room)
-export const UpdateDeviceRequestSchema = ConnectDeviceRequestSchema.omit({ compatibleDeviceId: true });
+export const UpdateDeviceRequestSchema = ConnectDeviceRequestSchema.omit({
+  compatibleDeviceId: true,
+});
 
 // CTL-01 to CTL-03: POST /households/{id}/devices/{deviceId}/commands
 // (only the values to change; same bounds as the API).
@@ -89,27 +91,27 @@ export type Device = z.infer<typeof DeviceSchema>;
 //
 
 export const DEVICE_TYPE_LABELS: Record<DeviceType, string> = {
-  Light: "Lumière",
-  Shutter: "Volet",
-  Sensor: "Capteur",
-  Plug: "Prise",
-  Thermostat: "Thermostat",
+  Light: 'Lumière',
+  Shutter: 'Volet',
+  Sensor: 'Capteur',
+  Plug: 'Prise',
+  Thermostat: 'Thermostat',
 };
 
 export const DEVICE_TYPE_ICONS: Record<DeviceType, string> = {
-  Light: "pi pi-lightbulb",
-  Shutter: "pi pi-align-justify",
-  Sensor: "pi pi-gauge",
-  Plug: "pi pi-bolt",
-  Thermostat: "pi pi-sun",
+  Light: 'pi pi-lightbulb',
+  Shutter: 'pi pi-align-justify',
+  Sensor: 'pi pi-gauge',
+  Plug: 'pi pi-bolt',
+  Thermostat: 'pi pi-sun',
 };
 
 export const DEVICE_PROTOCOL_LABELS: Record<DeviceProtocol, string> = {
-  Zigbee: "Zigbee",
-  ZWave: "Z-Wave",
-  Wifi: "Wi-Fi",
-  Mqtt: "MQTT",
-  Matter: "Matter",
+  Zigbee: 'Zigbee',
+  ZWave: 'Z-Wave',
+  Wifi: 'Wi-Fi',
+  Mqtt: 'MQTT',
+  Matter: 'Matter',
 };
 
 export const DEVICE_READING_LABELS: Record<string, string> = {
@@ -122,3 +124,20 @@ export const DEVICE_READING_LABELS: Record<string, string> = {
   target: "Consigne",
   color: "Couleur",
 };
+
+//
+//   Platform catalog (SUP-01)
+//
+
+export const SaveCatalogEntrySchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  manufacturer: z.string().trim().min(1).max(100),
+  type: DeviceTypeSchema,
+  protocol: DeviceProtocolSchema,
+  // CTL-02: color lights; the API ignores it for other types.
+  supportsColor: z.boolean().optional(),
+});
+export const ManagedCatalogEntrySchema = CompatibleDeviceSchema.extend({ isActive: z.boolean() });
+export const ManagedCatalogListSchema = z.array(ManagedCatalogEntrySchema);
+export type SaveCatalogEntry = z.infer<typeof SaveCatalogEntrySchema>;
+export type ManagedCatalogEntry = z.infer<typeof ManagedCatalogEntrySchema>;

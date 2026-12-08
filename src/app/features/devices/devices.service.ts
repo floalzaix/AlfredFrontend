@@ -1,6 +1,6 @@
-import { inject, Service } from "@angular/core";
-import { map, Observable } from "rxjs";
-import { AsyncHttpClient } from "../../core/services/async-http-client";
+import { inject, Service } from '@angular/core';
+import { map, Observable } from 'rxjs';
+import { AsyncHttpClient } from '../../core/services/async-http-client';
 import {
   CompatibleDevice,
   CompatibleDeviceListSchema,
@@ -11,9 +11,14 @@ import {
   DeviceCommandSchema,
   DeviceListSchema,
   DeviceSchema,
+  ManagedCatalogEntry,
+  ManagedCatalogEntrySchema,
+  ManagedCatalogListSchema,
+  SaveCatalogEntry,
+  SaveCatalogEntrySchema,
   UpdateDeviceRequest,
   UpdateDeviceRequestSchema,
-} from "./device.dto";
+} from './device.dto';
 
 /**
  * Devices of a household (APP-01 to APP-06, PIE-03/04/06, CTL-01 to CTL-04).
@@ -35,10 +40,38 @@ export class DevicesService {
   //   Methods
   //
 
+  // SUP-01: every endpoint is restricted to platform administrators.
+  public getManagedCatalog(): Observable<ManagedCatalogEntry[]> {
+    return this.httpClient
+      .get<unknown>('/admin/device-catalog')
+      .pipe(map((response) => ManagedCatalogListSchema.parse(response)));
+  }
+
+  public saveCatalogEntry(
+    id: string | null,
+    request: SaveCatalogEntry,
+  ): Observable<ManagedCatalogEntry> {
+    const payload = SaveCatalogEntrySchema.parse(request);
+    const endpoint = id ? `/admin/device-catalog/${id}` : '/admin/device-catalog';
+    const response = id
+      ? this.httpClient.put<unknown>({ endpoint, json: payload })
+      : this.httpClient.post<unknown>({ endpoint, json: payload });
+    return response.pipe(map((value) => ManagedCatalogEntrySchema.parse(value)));
+  }
+
+  public setCatalogEntryStatus(id: string, isActive: boolean): Observable<ManagedCatalogEntry> {
+    return this.httpClient
+      .patch<unknown>({
+        endpoint: `/admin/device-catalog/${id}`,
+        json: { isActive },
+      })
+      .pipe(map((response) => ManagedCatalogEntrySchema.parse(response)));
+  }
+
   // APP-01
   public getCatalog(): Observable<CompatibleDevice[]> {
     return this.httpClient
-      .get<unknown>("/devices/catalog")
+      .get<unknown>('/devices/catalog')
       .pipe(map((response) => CompatibleDeviceListSchema.parse(response)));
   }
 
@@ -92,7 +125,11 @@ export class DevicesService {
   }
 
   // PIE-03 / PIE-06: null roomId takes the device out of its room.
-  public moveDevice(householdId: string, deviceId: string, roomId: string | null): Observable<Device> {
+  public moveDevice(
+    householdId: string,
+    deviceId: string,
+    roomId: string | null,
+  ): Observable<Device> {
     return this.httpClient
       .put<unknown>({
         endpoint: `${DevicesService.devicesEndpoint(householdId)}/${deviceId}/room`,
@@ -103,7 +140,9 @@ export class DevicesService {
 
   // APP-06
   public deleteDevice(householdId: string, deviceId: string): Observable<void> {
-    return this.httpClient.delete<void>(`${DevicesService.devicesEndpoint(householdId)}/${deviceId}`);
+    return this.httpClient.delete<void>(
+      `${DevicesService.devicesEndpoint(householdId)}/${deviceId}`,
+    );
   }
 
   //

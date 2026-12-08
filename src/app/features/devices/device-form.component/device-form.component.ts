@@ -1,26 +1,36 @@
-import { Component, computed, effect, inject, input, model, output, signal, untracked } from "@angular/core";
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { MessageService } from "primeng/api";
-import { ButtonModule } from "primeng/button";
-import { DialogModule } from "primeng/dialog";
-import { FloatLabelModule } from "primeng/floatlabel";
-import { InputTextModule } from "primeng/inputtext";
-import { ListboxModule } from "primeng/listbox";
-import { SelectModule } from "primeng/select";
-import { TagModule } from "primeng/tag";
-import { TextareaModule } from "primeng/textarea";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { Observable } from "rxjs";
-import { ApiError } from "../../../core/models/error";
-import { RoomSummary } from "../../rooms/room.dto";
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MessageService } from 'primeng/api';
+import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
+import { FloatLabelModule } from 'primeng/floatlabel';
+import { InputTextModule } from 'primeng/inputtext';
+import { ListboxModule } from 'primeng/listbox';
+import { SelectModule } from 'primeng/select';
+import { TagModule } from 'primeng/tag';
+import { TextareaModule } from 'primeng/textarea';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Observable } from 'rxjs';
+import { ApiError } from '../../../core/models/error';
+import { RoomSummary } from '../../rooms/room.dto';
 import {
   CompatibleDevice,
   DEVICE_PROTOCOL_LABELS,
   DEVICE_TYPE_ICONS,
   DEVICE_TYPE_LABELS,
   Device,
-} from "../device.dto";
-import { DevicesService } from "../devices.service";
+} from '../device.dto';
+import { DevicesService } from '../devices.service';
 
 /**
  * Dialog to connect a device (APP-01 + APP-02) or edit one (APP-05).
@@ -41,9 +51,9 @@ import { DevicesService } from "../devices.service";
     TagModule,
     TextareaModule,
   ],
-  selector: "app-device-form-component",
-  styleUrl: "./device-form.component.css",
-  templateUrl: "./device-form.component.html",
+  selector: 'app-device-form-component',
+  styleUrl: './device-form.component.css',
+  templateUrl: './device-form.component.html',
 })
 export class DeviceFormComponent {
   //
@@ -67,7 +77,9 @@ export class DeviceFormComponent {
   readonly isCatalogLoading = signal(false);
   readonly isSaving = signal(false);
   readonly isEditMode = computed(() => this.device() !== null);
-  readonly roomOptions = computed(() => this.rooms().map((room) => ({ label: room.name, value: room.id })));
+  readonly roomOptions = computed(() =>
+    this.rooms().map((room) => ({ label: room.name, value: room.id })),
+  );
 
   readonly typeLabels = DEVICE_TYPE_LABELS;
   readonly typeIcons = DEVICE_TYPE_ICONS;
@@ -79,11 +91,14 @@ export class DeviceFormComponent {
 
   readonly form = new FormGroup({
     compatibleDeviceId: new FormControl<string | null>(null),
-    name: new FormControl("", {
+    name: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.pattern(/.*\S.*/), Validators.maxLength(100)],
     }),
-    description: new FormControl("", { nonNullable: true, validators: [Validators.maxLength(500)] }),
+    description: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.maxLength(500)],
+    }),
     roomId: new FormControl<string | null>(null),
   });
 
@@ -100,15 +115,17 @@ export class DeviceFormComponent {
     });
 
     // Prefill the name with the catalog name while the user has not typed one.
-    let previousModelName = "";
-    this.form.controls.compatibleDeviceId.valueChanges.pipe(takeUntilDestroyed()).subscribe((id) => {
-      const selected = this.catalog().find((entry) => entry.id === id);
-      const name = this.form.controls.name;
-      if (selected && (name.value.trim() === "" || name.value === previousModelName)) {
-        name.setValue(selected.name);
-      }
-      previousModelName = selected?.name ?? "";
-    });
+    let previousModelName = '';
+    this.form.controls.compatibleDeviceId.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((id) => {
+        const selected = this.catalog().find((entry) => entry.id === id);
+        const name = this.form.controls.name;
+        if (selected && (name.value.trim() === '' || name.value === previousModelName)) {
+          name.setValue(selected.name);
+        }
+        previousModelName = selected?.name ?? '';
+      });
   }
 
   //
@@ -126,7 +143,7 @@ export class DeviceFormComponent {
 
     const body = {
       name: name.trim(),
-      description: description.trim() === "" ? null : description.trim(),
+      description: description.trim() === '' ? null : description.trim(),
       roomId,
     };
     const device = this.device();
@@ -144,8 +161,8 @@ export class DeviceFormComponent {
         this.visible.set(false);
         this.saved.emit(savedDevice);
         this.toastService.add({
-          severity: "success",
-          summary: editMode ? "Appareil modifié" : "Appareil connecté",
+          severity: 'success',
+          summary: editMode ? 'Appareil modifié' : 'Appareil connecté',
           detail: editMode
             ? `« ${savedDevice.name} » a été mis à jour.`
             : `« ${savedDevice.name} » est connecté au foyer.`,
@@ -155,7 +172,7 @@ export class DeviceFormComponent {
       error: (error: ApiError) => {
         this.isSaving.set(false);
         this.toastService.add({
-          severity: "error",
+          severity: 'error',
           summary: error.title,
           detail: error.detail,
           life: 10000,
@@ -174,12 +191,13 @@ export class DeviceFormComponent {
 
     this.form.reset({
       compatibleDeviceId: null,
-      name: device?.name ?? "",
-      description: device?.description ?? "",
+      name: device?.name ?? '',
+      description: device?.description ?? '',
       roomId: device?.roomId ?? null,
     });
 
-    if (!device && this.catalog().length === 0) {
+    // Refresh on every opening: catalog entries can be disabled or added meanwhile.
+    if (!device) {
       this.loadCatalog();
     }
   }
@@ -195,7 +213,7 @@ export class DeviceFormComponent {
       error: (error: ApiError) => {
         this.isCatalogLoading.set(false);
         this.toastService.add({
-          severity: "error",
+          severity: 'error',
           summary: error.title,
           detail: error.detail,
           life: 10000,

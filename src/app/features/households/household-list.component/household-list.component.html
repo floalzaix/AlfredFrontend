@@ -26,6 +26,15 @@
       <span>ALFRED</span>
     </div>
     <span class="households-dashboard__context">ESPACE DOMOTIQUE</span>
+    @if (isPlatformAdmin()) {
+      <p-button
+        label="Catalogue"
+        icon="pi pi-list"
+        routerLink="/admin/device-catalog"
+        severity="secondary"
+        [text]="true"
+      />
+    }
     <a class="households-dashboard__profile" routerLink="/profile">
       <i class="pi pi-user" aria-hidden="true"></i>
       <span>Mon profil</span>
@@ -40,7 +49,7 @@
     </div>
     <div class="households-dashboard__count" aria-live="polite">
       <strong>{{ households().length }}</strong>
-      <span>{{ households().length > 1 ? "foyers" : "foyer" }}</span>
+      <span>{{ households().length > 1 ? 'foyers' : 'foyer' }}</span>
     </div>
   </section>
 
@@ -64,7 +73,9 @@
       <div class="households-empty">
         <div class="households-empty__icon"><i class="pi pi-home" aria-hidden="true"></i></div>
         <h3>Aucun foyer pour le moment</h3>
-        <p class="app-muted">Créez votre premier foyer pour commencer à organiser vos appareils connectés.</p>
+        <p class="app-muted">
+          Créez votre premier foyer pour commencer à organiser vos appareils connectés.
+        </p>
       </div>
     } @else {
       <div class="households-grid">
@@ -113,7 +124,9 @@
 
   <section class="households-dashboard__create" aria-labelledby="create-household-heading">
     <div class="households-dashboard__create-copy">
-      <span class="households-dashboard__create-icon"><i class="pi pi-plus" aria-hidden="true"></i></span>
+      <span class="households-dashboard__create-icon"
+        ><i class="pi pi-plus" aria-hidden="true"></i
+      ></span>
       <div>
         <h2 id="create-household-heading">Un nouveau logement ?</h2>
         <p class="app-muted">Ajoutez un foyer pour commencer à centraliser sa domotique.</p>
