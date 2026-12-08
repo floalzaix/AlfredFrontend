@@ -36,3 +36,8 @@
 .household-detail__profile:hover { text-decoration: underline; }
 .household-detail__profile:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 2px; }
 .household-detail__sections { display: flex; flex-direction: column; gap: var(--app-space-7); }
+
+/* Link to the routines page (ROU stories). */
+.household-detail__routines { display: inline-flex; align-items: center; gap: var(--app-space-2); margin-left: auto; padding: var(--app-space-2) var(--app-space-3); border: 1px solid var(--app-primary); color: var(--app-primary); font-weight: 700; text-decoration: none; }
+.household-detail__routines:hover { background: color-mix(in srgb, var(--app-primary) 10%, transparent); }
+.household-detail__routines:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 2px; }

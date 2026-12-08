@@ -1,0 +1,133 @@
+<p-dialog [header]="isEditMode() ? 'Modifier la routine' : 'Nouvelle routine'" [modal]="true"
+  [visible]="visible()" (visibleChange)="visible.set($event)" [draggable]="false"
+  [style]="{ width: 'min(46rem, 96vw)' }">
+  <form class="routine-form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="routine-form__row">
+      <div class="routine-form__field routine-form__field--grow">
+        <label for="routine-name">Nom</label>
+        <input pInputText id="routine-name" formControlName="name" maxlength="100" autocomplete="off"
+          [attr.aria-invalid]="form.controls.name.invalid && form.controls.name.touched" />
+      </div>
+      <div class="routine-form__toggle">
+        <p-toggleswitch inputId="routine-enabled" formControlName="isEnabled" />
+        <label for="routine-enabled">Active</label>
+      </div>
+    </div>
+    @if (form.controls.name.touched && form.controls.name.invalid) {
+      <small class="routine-form__error" role="alert">Le nom de la routine est obligatoire.</small>
+    }
+
+    <!-- QUAND -->
+    <fieldset class="routine-form__block">
+      <legend id="routine-trigger-label"><span class="routine-form__keyword">Quand</span> déclencheur</legend>
+      <p-selectbutton [options]="triggerTypes" formControlName="triggerType" optionLabel="label" optionValue="value"
+        [allowEmpty]="false" ariaLabelledBy="routine-trigger-label" />
+
+      @switch (form.controls.triggerType.value) {
+        @case ("Manual") {
+          <p class="app-muted">La routine se lance depuis le bouton « Lancer ».</p>
+        }
+        @case ("Schedule") {
+          <div class="routine-form__row">
+            <div class="routine-form__field">
+              <label for="routine-time">Heure</label>
+              <input pInputText id="routine-time" type="time" formControlName="time" />
+            </div>
+            <div class="routine-form__field routine-form__field--grow">
+              <span id="routine-days-label">Jours (aucun = tous les jours)</span>
+              <p-selectbutton [options]="dayOptions" formControlName="days" optionLabel="label" optionValue="value"
+                [multiple]="true" ariaLabelledBy="routine-days-label" />
+            </div>
+          </div>
+        }
+        @case ("SensorThreshold") {
+          <div class="routine-form__row">
+            <p-select formControlName="triggerDeviceId" [options]="valueDevices()" optionLabel="label"
+              optionValue="value" placeholder="Capteur" ariaLabel="Capteur" appendTo="body" />
+            <p-select formControlName="triggerReadingKey" [options]="readingOptions(form.controls.triggerDeviceId.value)"
+              optionLabel="label" optionValue="value" placeholder="Mesure" ariaLabel="Mesure" appendTo="body" />
+            <p-select formControlName="triggerOperator" [options]="thresholdOperators" optionLabel="label"
+              optionValue="value" ariaLabel="Sens du franchissement" appendTo="body" />
+            <p-inputnumber formControlName="triggerValue" [maxFractionDigits]="2" mode="decimal" locale="fr-FR"
+              placeholder="Seuil" ariaLabel="Seuil" />
+          </div>
+          <small class="app-muted">Se déclenche au franchissement du seuil, une seule fois tant que la valeur ne repasse pas de l'autre côté.</small>
+        }
+      }
+    </fieldset>
+
+    <!-- SI -->
+    <fieldset class="routine-form__block">
+      <legend><span class="routine-form__keyword">Si</span> conditions (facultatives, toutes doivent être vraies)</legend>
+      @for (condition of form.controls.conditions.controls; track condition; let i = $index) {
+        <div class="routine-form__row routine-form__item" [formGroup]="condition">
+          @if (condition.controls.type.value === "TimeWindow") {
+            <span class="routine-form__item-label">Entre</span>
+            <input pInputText type="time" formControlName="from" aria-label="Début de la plage horaire" />
+            <span class="routine-form__item-label">et</span>
+            <input pInputText type="time" formControlName="to" aria-label="Fin de la plage horaire" />
+          } @else {
+            <p-select formControlName="deviceId" [options]="valueDevices()" optionLabel="label" optionValue="value"
+              placeholder="Appareil" ariaLabel="Appareil de la condition" appendTo="body" />
+            <p-select formControlName="readingKey" [options]="readingOptions(condition.controls.deviceId.value)"
+              optionLabel="label" optionValue="value" placeholder="Mesure" ariaLabel="Mesure" appendTo="body" />
+            <p-select formControlName="operator" [options]="conditionOperators" optionLabel="label"
+              optionValue="value" ariaLabel="Opérateur" appendTo="body" />
+            <input pInputText formControlName="value" maxlength="64" placeholder="Valeur (ex. 21 ou on)"
+              aria-label="Valeur attendue" />
+          }
+          <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="removeCondition(i)"
+            ariaLabel="Retirer la condition" />
+        </div>
+      }
+      <div class="routine-form__add">
+        <p-button label="Condition sur un appareil" icon="pi pi-plus" severity="secondary" [outlined]="true"
+          size="small" (onClick)="addCondition('DeviceValue')" />
+        <p-button label="Plage horaire" icon="pi pi-clock" severity="secondary" [outlined]="true" size="small"
+          (onClick)="addCondition('TimeWindow')" />
+      </div>
+    </fieldset>
+
+    <!-- ALORS -->
+    <fieldset class="routine-form__block">
+      <legend><span class="routine-form__keyword">Alors</span> actions (au moins une, exécutées dans l'ordre)</legend>
+      @for (action of form.controls.actions.controls; track action; let i = $index) {
+        @let selected = device(action.controls.deviceId.value);
+        <div class="routine-form__row routine-form__item" [formGroup]="action">
+          <span class="routine-form__step">{{ i + 1 }}</span>
+          <p-select formControlName="deviceId" [options]="actionDevices()" optionLabel="label" optionValue="value"
+            placeholder="Appareil" ariaLabel="Appareil de l'action" appendTo="body"
+            emptyMessage="Aucun appareil pilotable dans ce foyer." />
+          @if (selected?.model?.type === "Light" || selected?.model?.type === "Plug") {
+            <p-select formControlName="power" [options]="powerOptions" optionLabel="label" optionValue="value"
+              ariaLabel="Allumer ou éteindre" appendTo="body" />
+          }
+          @if (selected?.model?.type === "Light") {
+            <p-inputnumber formControlName="brightness" [min]="0" [max]="100" suffix=" %" placeholder="Luminosité"
+              ariaLabel="Luminosité" />
+          }
+          @if (selected?.model?.supportsColor) {
+            <input pInputText formControlName="color" maxlength="7" placeholder="#RRGGBB" aria-label="Couleur" />
+          }
+          @if (selected?.model?.type === "Shutter") {
+            <p-inputnumber formControlName="position" [min]="0" [max]="100" suffix=" %" placeholder="Ouverture"
+              ariaLabel="Ouverture du volet" />
+          }
+          <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="removeAction(i)"
+            [disabled]="form.controls.actions.length === 1" ariaLabel="Retirer l'action" />
+        </div>
+      }
+      <div class="routine-form__add">
+        <p-button label="Ajouter une action" icon="pi pi-plus" severity="secondary" [outlined]="true" size="small"
+          (onClick)="addAction()" />
+      </div>
+    </fieldset>
+
+    <div class="routine-form__actions">
+      <p-button label="Annuler" severity="secondary" [outlined]="true" [disabled]="isSaving()"
+        (onClick)="visible.set(false)" />
+      <p-button type="submit" [label]="isEditMode() ? 'Enregistrer' : 'Créer la routine'" icon="pi pi-check"
+        [loading]="isSaving()" [disabled]="isSaving()" />
+    </div>
+  </form>
+</p-dialog>

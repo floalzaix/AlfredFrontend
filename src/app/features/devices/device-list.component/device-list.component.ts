@@ -7,6 +7,8 @@ import { forkJoin, interval } from "rxjs";
 import { ApiError } from "../../../core/models/error";
 import { RoomSummary } from "../../rooms/room.dto";
 import { RoomsService } from "../../rooms/rooms.service";
+import { Routine } from "../../routines/routine.dto";
+import { RoutinesService } from "../../routines/routines.service";
 import { DeviceCardComponent } from "../device-card.component/device-card.component";
 import { DeviceFormComponent } from "../device-form.component/device-form.component";
 import { Device } from "../device.dto";
@@ -40,6 +42,7 @@ export class DeviceListComponent {
 
   private readonly devicesService = inject(DevicesService);
   private readonly roomsService = inject(RoomsService);
+  private readonly routinesService = inject(RoutinesService);
   private readonly toastService = inject(MessageService);
   private readonly confirmationService = inject(ConfirmationService);
 
@@ -131,10 +134,30 @@ export class DeviceListComponent {
     this.devicesChanged.emit();
   }
 
+  /**
+   * APP-06: the confirmation lists the routines that use the device.
+   * Its actions will be removed from them; a trigger or condition on
+   * it will no longer fire (see the backend DeviceService).
+   */
   public confirmDelete(device: Device): void {
+    this.routinesService.getRoutines(this.householdId()).subscribe({
+      next: (routines) => this.askDelete(device, routines.filter((routine) => DeviceListComponent.uses(routine, device.id))),
+      // Routines unavailable: still let the admin decide.
+      error: () => this.askDelete(device, []),
+    });
+  }
+
+  private askDelete(device: Device, routines: Routine[]): void {
+    const usage =
+      routines.length === 0
+        ? ""
+        : ` Il est utilisé par ${routines.length > 1 ? "les routines" : "la routine"} ${routines
+            .map((routine) => `« ${routine.name} »`)
+            .join(", ")} : ses actions y seront retirées et un déclencheur ou une condition sur lui ne fonctionnera plus.`;
+
     this.confirmationService.confirm({
       header: "Supprimer l'appareil",
-      message: `Voulez-vous vraiment retirer « ${device.name} » du foyer ? Il ne sera plus possible d'interagir avec lui.`,
+      message: `Voulez-vous vraiment retirer « ${device.name} » du foyer ? Il ne sera plus possible d'interagir avec lui.${usage}`,
       icon: "pi pi-exclamation-triangle",
       acceptLabel: "Supprimer",
       rejectLabel: "Annuler",
@@ -142,6 +165,14 @@ export class DeviceListComponent {
       rejectButtonProps: { severity: "secondary", outlined: true },
       accept: () => this.deleteDevice(device),
     });
+  }
+
+  private static uses(routine: Routine, deviceId: string): boolean {
+    return (
+      routine.trigger.deviceId === deviceId ||
+      routine.conditions.some((condition) => condition.deviceId === deviceId) ||
+      routine.actions.some((action) => action.deviceId === deviceId)
+    );
   }
 
   private deleteDevice(device: Device): void {
