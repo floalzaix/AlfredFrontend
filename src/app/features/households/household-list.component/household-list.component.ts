@@ -34,7 +34,6 @@ export class HouseholdListComponent implements OnInit {
 
   readonly isPlatformAdmin = signal(false);
   readonly households = signal<HouseholdListItem[]>([]);
-  readonly selectedHousehold = signal<string | null>(null);
   readonly isLoading = signal(true);
   readonly hasLoaded = signal(false);
   readonly deletingHouseholdId = signal<string | null>(null);
@@ -73,9 +72,6 @@ export class HouseholdListComponent implements OnInit {
         this.households.update((households) =>
           households.filter((item) => item.id !== household.id),
         );
-        if (this.selectedHousehold() === household.id) {
-          this.selectedHousehold.set(null);
-        }
         this.householdToLeave.set(null);
         this.leavingHouseholdId.set(null);
         this.toastService.add({
@@ -133,9 +129,8 @@ export class HouseholdListComponent implements OnInit {
     });
   }
 
-  // Selecting a household opens its page (rename, rooms).
+  // Opens the household page (rooms, devices, members, invites).
   public selectHousehold(householdId: string): void {
-    this.selectedHousehold.set(householdId);
     void this.router.navigate(['/households', householdId]);
   }
 
@@ -159,9 +154,6 @@ export class HouseholdListComponent implements OnInit {
     this.deletingHouseholdId.set(household.id);
     this.householdsService.deleteHousehold(household.id).subscribe({
       next: () => {
-        if (this.selectedHousehold() === household.id) {
-          this.selectedHousehold.set(null);
-        }
         this.toastService.add({
           severity: 'success',
           summary: 'Foyer supprimé',

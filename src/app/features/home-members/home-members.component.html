@@ -1,97 +1,77 @@
-<p-toast />
 <p-confirmdialog />
 
 <section class="app-surface app-surface--elevated app-stack home-members" aria-labelledby="members-title">
-  <h1 class="app-title" id="members-title">
-    @if (selectedHome(); as home) {
-      Membres du foyer {{ home.name }}
+  <h2 class="app-title" id="members-title">
+    @if (householdName(); as name) {
+      Membres du foyer {{ name }}
     } @else {
       Membres du foyer
     }
-  </h1>
+  </h2>
 
-  @let homeList = homes();
-  @if (homeList.status === "loading") {
-    <p class="app-muted" role="status">Chargement des foyers.</p>
-  } @else if (homeList.status === "error") {
-    <p role="status">Impossible de charger vos foyers.</p>
-  } @else if (homeList.data.length === 0) {
-    <p class="app-muted" role="status">Vous n'appartenez à aucun foyer.</p>
-  } @else {
-    <div class="home-members__selection">
-      <label id="home-selection-label" for="home-selection">Foyer</label>
-      <p-select
-        inputId="home-selection"
-        ariaLabelledBy="home-selection-label"
-        placeholder="Choisir un foyer"
-        [fluid]="true"
-        [options]="homeList.data"
-        [formControl]="homeSelection"
-        optionLabel="name"
-        optionValue="id"
-      />
-    </div>
-
-    @if (members(); as memberList) {
-      @if (memberList.status === "loading") {
-        <p class="app-muted" role="status">Chargement des membres.</p>
-      } @else if (memberList.status === "error") {
-        <p role="status">Impossible de charger les membres de ce foyer.</p>
-      } @else {
-        <p-table [value]="memberList.data">
-          <ng-template #header>
-            <tr>
-              <th scope="col">Pseudo</th>
-              <th scope="col">Rôle</th>
-              @if (isAdmin()) {
-                <th scope="col">Actions</th>
-              }
-            </tr>
-          </ng-template>
-          <ng-template #body let-member>
-            <tr>
-              <td>{{ member.username }}</td>
-              <td>{{ member.role === "Admin" ? "Admin" : "Membre" }}</td>
-              @if (isAdmin()) {
-                <td class="home-members__actions">
-                  @if (member.userId) {
-                    @if (member.role === "Member") {
-                      <p-button
-                        label="Promouvoir"
-                        icon="pi pi-arrow-up"
-                        size="small"
-                        [disabled]="managing()"
-                        (onClick)="promote(member)"
-                      />
-                    } @else if (member.userId !== currentUserId()) {
-                      <p-button
-                        label="Rétrograder"
-                        icon="pi pi-arrow-down"
-                        severity="secondary"
-                        size="small"
-                        [disabled]="managing()"
-                        (onClick)="demote(member)"
-                      />
-                    }
-                    @if (member.userId !== currentUserId()) {
-                      <p-button
-                        label="Retirer"
-                        icon="pi pi-user-minus"
-                        severity="danger"
-                        size="small"
-                        [disabled]="managing()"
-                        (onClick)="remove(member)"
-                      />
-                    }
-                  } @else {
-                    <span class="app-muted">—</span>
+  @if (members(); as memberList) {
+    @if (memberList.status === "loading") {
+      <p class="app-muted" role="status">Chargement des membres.</p>
+    } @else if (memberList.status === "error") {
+      <p role="status">Impossible de charger les membres de ce foyer.</p>
+    } @else if (memberList.data.length === 0) {
+      <p class="app-muted" role="status">Aucun membre pour ce foyer.</p>
+    } @else {
+      <p-table [value]="memberList.data">
+        <ng-template #header>
+          <tr>
+            <th scope="col">Pseudo</th>
+            <th scope="col">Rôle</th>
+            @if (isAdmin()) {
+              <th scope="col">Actions</th>
+            }
+          </tr>
+        </ng-template>
+        <ng-template #body let-member>
+          <tr>
+            <td>{{ member.username }}</td>
+            <td>{{ member.role === "Admin" ? "Admin" : "Membre" }}</td>
+            @if (isAdmin()) {
+              <td class="home-members__actions">
+                @if (member.userId) {
+                  @if (member.role === "Member") {
+                    <p-button
+                      label="Promouvoir"
+                      icon="pi pi-arrow-up"
+                      size="small"
+                      [disabled]="managing()"
+                      (onClick)="promote(member)"
+                    />
+                  } @else if (member.userId !== currentUserId()) {
+                    <p-button
+                      label="Rétrograder"
+                      icon="pi pi-arrow-down"
+                      severity="secondary"
+                      size="small"
+                      [disabled]="managing()"
+                      (onClick)="demote(member)"
+                    />
                   }
-                </td>
-              }
-            </tr>
-          </ng-template>
-        </p-table>
-      }
+                  @if (member.userId !== currentUserId()) {
+                    <p-button
+                      label="Retirer"
+                      icon="pi pi-user-minus"
+                      severity="danger"
+                      size="small"
+                      [disabled]="managing()"
+                      (onClick)="remove(member)"
+                    />
+                  }
+                } @else {
+                  <span class="app-muted">—</span>
+                }
+              </td>
+            }
+          </tr>
+        </ng-template>
+      </p-table>
     }
+  } @else {
+    <p class="app-muted" role="status">Chargement des membres.</p>
   }
 </section>

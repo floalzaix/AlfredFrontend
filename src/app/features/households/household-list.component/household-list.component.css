@@ -53,9 +53,6 @@
  :host ::ng-deep app-create-household-component .household-create__form .p-inputtext { width:100%; }
 }
 
-.household-card__selected { display:inline-flex; align-items:center; gap:.35rem; margin-bottom:.55rem; color:var(--app-primary); font-size:.72rem; font-weight:700; }
-.household-card:has(.household-card__selected) { border-color:var(--app-primary); }
-
 .household-card__actions { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem; }
 @media(max-width:480px) { .household-card__actions { width:100%; justify-content:space-between; } }
 

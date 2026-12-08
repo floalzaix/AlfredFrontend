@@ -57,7 +57,7 @@
     <div class="households-dashboard__section-heading">
       <div>
         <h2 id="households-list-title">Vos espaces</h2>
-        <p class="app-muted">Sélectionnez un foyer pour accéder à ses équipements.</p>
+        <p class="app-muted">Sélectionnez un foyer pour ses pièces, appareils et membres.</p>
       </div>
       <p-button label="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true"
         [disabled]="leavingHouseholdId() !== null || deletingHouseholdId() !== null"
@@ -87,19 +87,16 @@
                 [severity]="household.role === 'Admin' ? 'info' : 'secondary'" />
             </div>
             <div class="household-card__body">
-              @if (selectedHousehold() === household.id) {
-                <span class="household-card__selected"><i class="pi pi-check-circle" aria-hidden="true"></i> Foyer sélectionné</span>
-              }
               <h3>{{ household.name }}</h3>
               <p class="app-muted">Créé le {{ household.createdAt | date:"dd/MM/yyyy" }}</p>
             </div>
             <footer class="household-card__footer">
               <span><i class="pi pi-shield" aria-hidden="true"></i> {{ household.role === "Admin" ? "Gestion complète" : "Accès membre" }}</span>
               <div class="household-card__actions">
-                <p-button [label]="selectedHousehold() === household.id ? 'Sélectionné' : 'Sélectionner'"
-                  [icon]="selectedHousehold() === household.id ? 'pi pi-check' : 'pi pi-arrow-right'"
+                <p-button label="Ouvrir"
+                  icon="pi pi-arrow-right"
                   iconPos="right" [text]="true" (onClick)="selectHousehold(household.id)"
-                  [attr.aria-label]="'Sélectionner le foyer ' + household.name" />
+                  [attr.aria-label]="'Ouvrir le foyer ' + household.name" />
                 <p-button label="Quitter" icon="pi pi-sign-out" severity="danger" [text]="true"
                   [dt]="leaveButtonTokens"
                   [loading]="leavingHouseholdId() === household.id"

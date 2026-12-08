@@ -1,12 +1,9 @@
-import { Component, computed, inject, signal } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
-import { FormControl, ReactiveFormsModule } from "@angular/forms";
+import { Component, computed, inject, input, signal } from "@angular/core";
+import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { ConfirmationService, MessageService } from "primeng/api";
 import { ButtonModule } from "primeng/button";
 import { ConfirmDialogModule } from "primeng/confirmdialog";
-import { SelectModule } from "primeng/select";
 import { TableModule } from "primeng/table";
-import { ToastModule } from "primeng/toast";
 import {
   catchError,
   combineLatest,
@@ -18,7 +15,6 @@ import {
   startWith,
   Subject,
   switchMap,
-  tap,
 } from "rxjs";
 import { ApiError } from "../../core/models/error";
 import { AuthService } from "../auth/auth.service";
@@ -30,14 +26,14 @@ type LoadState<T> =
   | { status: "ready"; data: T }
   | { status: "error" };
 
+/**
+ * Members of the selected household (shown on its detail page).
+ */
 @Component({
   imports: [
-    ReactiveFormsModule,
     ButtonModule,
     ConfirmDialogModule,
-    SelectModule,
     TableModule,
-    ToastModule,
   ],
   providers: [ConfirmationService],
   selector: "app-home-members-component",
@@ -55,11 +51,14 @@ export class HomeMembersComponent {
   private readonly confirmationService = inject(ConfirmationService);
   private readonly membersRefresh$ = new Subject<void>();
 
+  readonly householdId = input.required<string>();
+  readonly householdName = input<string>("");
+  readonly isAdmin = input(false);
+
   //
   // State
   //
 
-  readonly homeSelection = new FormControl<string | null>(null);
   readonly managing = signal(false);
   readonly currentUserId = toSignal(
     this.authService.getUser().pipe(
@@ -69,58 +68,24 @@ export class HomeMembersComponent {
     { initialValue: null },
   );
 
-  private readonly selectedHomeId = toSignal(this.homeSelection.valueChanges, {
-    initialValue: null,
-  });
-
   private readonly memberResult = toSignal(
     combineLatest([
-      this.homeSelection.valueChanges.pipe(
-        startWith(this.homeSelection.value),
-        distinctUntilChanged(),
-      ),
+      toObservable(this.householdId).pipe(distinctUntilChanged()),
       this.membersRefresh$.pipe(startWith(undefined)),
     ]).pipe(
-      switchMap(([homeId]) => {
-        if (homeId === null) {
-          return of(null);
-        }
-
-        return this.load(
+      switchMap(([homeId]) =>
+        this.load(
           this.homeMembersService.listMembers(homeId),
           "Impossible de charger les membres.",
-        ).pipe(map((state) => ({ homeId, state })));
-      }),
+        ).pipe(map((state) => ({ homeId, state }))),
+      ),
     ),
     { initialValue: null },
   );
 
-  readonly homes = toSignal(
-    this.load(
-      this.homeMembersService.listHomes().pipe(
-        tap((homes) => {
-          if (homes.length === 1) {
-            this.homeSelection.setValue(homes[0].id);
-          }
-        }),
-      ),
-      "Impossible de charger vos foyers.",
-    ),
-    { initialValue: { status: "loading" } },
-  );
-
-  readonly selectedHome = computed(() => {
-    const homes = this.homes();
-    return homes.status === "ready"
-      ? homes.data.find((home) => home.id === this.selectedHomeId())
-      : undefined;
-  });
-
-  readonly isAdmin = computed(() => this.selectedHome()?.role === "Admin");
-
   readonly members = computed((): LoadState<HomeMember[]> | undefined => {
     const result = this.memberResult();
-    return result && result.homeId === this.selectedHomeId()
+    return result && result.homeId === this.householdId()
       ? result.state
       : undefined;
   });
@@ -138,8 +103,8 @@ export class HomeMembersComponent {
   }
 
   public remove(member: HomeMember): void {
-    const homeId = this.selectedHomeId();
-    if (!homeId || !member.userId || this.managing() || !this.isAdmin()) {
+    const homeId = this.householdId();
+    if (!member.userId || this.managing() || !this.isAdmin()) {
       return;
     }
 
@@ -177,8 +142,8 @@ export class HomeMembersComponent {
   }
 
   private changeRole(member: HomeMember, role: "Admin" | "Member"): void {
-    const homeId = this.selectedHomeId();
-    if (!homeId || !member.userId || this.managing() || !this.isAdmin()) {
+    const homeId = this.householdId();
+    if (!member.userId || this.managing() || !this.isAdmin()) {
       return;
     }
 

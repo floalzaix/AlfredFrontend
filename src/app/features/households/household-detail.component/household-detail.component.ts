@@ -9,8 +9,10 @@ import { TagModule } from "primeng/tag";
 import { ToastModule } from "primeng/toast";
 import { ApiError } from "../../../core/models/error";
 import { DeviceListComponent } from "../../devices/device-list.component/device-list.component";
+import { HomeMembersComponent } from "../../home-members/home-members.component";
 import { RoomListComponent } from "../../rooms/room-list.component/room-list.component";
 import { HouseholdListItem } from "../household.dto";
+import { HouseholdInviteCodeComponent } from "../invite-code.component/invite-code.component";
 import { HouseholdsService } from "../households.service";
 
 /**
@@ -25,6 +27,8 @@ import { HouseholdsService } from "../households.service";
     ButtonModule,
     DatePipe,
     DeviceListComponent,
+    HomeMembersComponent,
+    HouseholdInviteCodeComponent,
     InputTextModule,
     ReactiveFormsModule,
     RoomListComponent,

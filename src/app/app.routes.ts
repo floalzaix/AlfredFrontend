@@ -34,12 +34,7 @@ export const routes: Routes = [
     loadComponent: () => import('./shared/pages/profile/profile').then((page) => page.ProfilePage),
     canActivate: [authGuard],
   },
-  {
-    path: 'homes',
-    loadComponent: () =>
-      import('./shared/pages/home-members/home-members').then((page) => page.HomeMembersPage),
-    canActivate: [authGuard],
-  },
+  { path: 'homes', pathMatch: 'full', redirectTo: 'households' },
   { path: '', pathMatch: 'full', redirectTo: 'households' },
   { path: '**', redirectTo: 'auth' },
 ];

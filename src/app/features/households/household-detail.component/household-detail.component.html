@@ -63,6 +63,14 @@
         (roomsChanged)="deviceList.load()" />
       <app-device-list-component #deviceList [householdId]="current.id" [isAdmin]="isAdmin()"
         (devicesChanged)="roomList.loadRooms()" />
+      <app-home-members-component
+        [householdId]="current.id"
+        [householdName]="current.name"
+        [isAdmin]="isAdmin()"
+      />
+      @if (isAdmin()) {
+        <app-household-invite-code-component [householdId]="current.id" />
+      }
     </div>
   } @else {
     <div class="household-detail__state">

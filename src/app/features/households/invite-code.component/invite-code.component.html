@@ -1,0 +1,40 @@
+<section
+  class="app-surface app-surface--elevated invite-code"
+  aria-labelledby="invite-code-title"
+>
+  <header class="invite-code__header">
+    <h2 id="invite-code-title" class="app-title">Inviter un membre</h2>
+    <p class="app-muted">
+      Générez un code et envoyez-le à la personne à ajouter au foyer.
+    </p>
+  </header>
+
+  <div class="invite-code__actions">
+    <p-button
+      type="button"
+      [label]="code() ? 'Actualiser le code' : 'Générer un code'"
+      icon="pi pi-ticket"
+      [loading]="loading()"
+      [disabled]="loading()"
+      (onClick)="generate()"
+    />
+    @if (code()) {
+      <p-button
+        type="button"
+        label="Copier"
+        icon="pi pi-copy"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="loading()"
+        (onClick)="copyCode()"
+      />
+    }
+  </div>
+
+  <div role="status">
+    @if (code(); as invitationCode) {
+      <p class="app-muted">Code à partager</p>
+      <strong class="invite-code__value">{{ invitationCode }}</strong>
+    }
+  </div>
+</section>
