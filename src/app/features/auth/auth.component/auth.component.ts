@@ -139,7 +139,6 @@ export class AuthComponent {
 
     this.authService.register(this.registerForm.value).subscribe({
       next: () => {
-        void this.router.navigate(["/homes"]);
         this.toastService.add({
           severity: "success",
           summary: "Inscription réussie",
