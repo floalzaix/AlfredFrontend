@@ -1,0 +1,67 @@
+<p-dialog [header]="isEditMode() ? 'Modifier l\'appareil' : 'Connecter un appareil'" [modal]="true"
+  [visible]="visible()" (visibleChange)="visible.set($event)" [draggable]="false"
+  [style]="{ width: 'min(40rem, 94vw)' }">
+  <form class="device-form" [formGroup]="form" (ngSubmit)="save()">
+    @if (!isEditMode()) {
+      <fieldset class="device-form__catalog">
+        <legend id="device-catalog-label">Appareils compatibles</legend>
+        @if (isCatalogLoading()) {
+          <p class="app-muted" role="status">Chargement du catalogue…</p>
+        } @else {
+          <p-listbox [options]="catalog()" optionValue="id" optionLabel="name" formControlName="compatibleDeviceId"
+            [listStyle]="{ 'max-height': '16rem' }" ariaLabelledBy="device-catalog-label"
+            emptyMessage="Aucun appareil compatible pour le moment.">
+            <ng-template #item let-option>
+              @let entry = asCatalogEntry(option);
+              <div class="catalog-entry">
+                <i [class]="typeIcons[entry.type]" class="catalog-entry__icon" aria-hidden="true"></i>
+                <div class="catalog-entry__body">
+                  <span class="catalog-entry__name">{{ entry.name }}</span>
+                  <span class="catalog-entry__meta">{{ entry.manufacturer }} · {{ typeLabels[entry.type] }}</span>
+                </div>
+                <p-tag [value]="protocolLabels[entry.protocol]" severity="secondary" />
+              </div>
+            </ng-template>
+          </p-listbox>
+          @if (form.controls.compatibleDeviceId.touched && !form.controls.compatibleDeviceId.value) {
+            <small class="device-form__error" role="alert">Choisissez un appareil dans la liste.</small>
+          }
+        }
+      </fieldset>
+    }
+
+    <p-floatlabel variant="on">
+      <input pInputText id="device-name" type="text" formControlName="name" maxlength="100" autocomplete="off"
+        [attr.aria-invalid]="form.controls.name.invalid && form.controls.name.touched"
+        aria-describedby="device-name-error" />
+      <label for="device-name">Nom de l'appareil</label>
+    </p-floatlabel>
+    @if (form.controls.name.touched && form.controls.name.invalid) {
+      <small id="device-name-error" class="device-form__error" role="alert">
+        @if (form.controls.name.hasError("maxlength")) {
+          Le nom ne doit pas dépasser 100 caractères.
+        } @else {
+          Le nom de l'appareil est obligatoire.
+        }
+      </small>
+    }
+
+    <p-select inputId="device-room" formControlName="roomId" [options]="roomOptions()" optionLabel="label"
+      optionValue="value" [showClear]="true" placeholder="Aucune pièce" ariaLabel="Pièce"
+      emptyMessage="Ce foyer n'a pas encore de pièce." appendTo="body" />
+
+    <p-floatlabel variant="on">
+      <textarea pTextarea id="device-description" formControlName="description" rows="3" maxlength="500"
+        aria-describedby="device-description-help"></textarea>
+      <label for="device-description">Informations (facultatif)</label>
+    </p-floatlabel>
+    <small id="device-description-help" class="app-muted">Emplacement, remarques… 500 caractères maximum.</small>
+
+    <div class="device-form__actions">
+      <p-button label="Annuler" severity="secondary" [outlined]="true" [disabled]="isSaving()"
+        (onClick)="visible.set(false)" />
+      <p-button type="submit" [label]="isEditMode() ? 'Enregistrer' : 'Connecter'"
+        [icon]="isEditMode() ? 'pi pi-check' : 'pi pi-link'" [loading]="isSaving()" [disabled]="isSaving()" />
+    </div>
+  </form>
+</p-dialog>

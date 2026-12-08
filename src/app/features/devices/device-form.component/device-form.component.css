@@ -1,0 +1,18 @@
+:host { display: contents; }
+
+.device-form { display: flex; flex-direction: column; gap: var(--app-space-3); }
+.device-form__catalog { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: var(--app-space-2); }
+.device-form__catalog legend { margin-bottom: var(--app-space-2); padding: 0; font-weight: 700; color: var(--app-text); }
+:host ::ng-deep .device-form .p-floatlabel,
+:host ::ng-deep .device-form .p-inputtext,
+:host ::ng-deep .device-form .p-textarea,
+:host ::ng-deep .device-form .p-select,
+:host ::ng-deep .device-form .p-listbox { display: block; width: 100%; }
+.device-form__error { color: var(--p-red-500); }
+.device-form__actions { display: flex; justify-content: flex-end; gap: var(--app-space-2); margin-top: var(--app-space-2); }
+
+.catalog-entry { display: flex; align-items: center; gap: var(--app-space-3); width: 100%; }
+.catalog-entry__icon { color: var(--app-primary); font-size: 1.1rem; }
+.catalog-entry__body { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.catalog-entry__name { font-weight: 600; }
+.catalog-entry__meta { font-size: .8rem; opacity: .8; }

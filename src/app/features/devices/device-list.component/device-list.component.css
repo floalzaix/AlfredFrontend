@@ -1,0 +1,30 @@
+:host { display: block; width: 100%; }
+
+.devices { display: flex; flex-direction: column; gap: var(--app-space-4); }
+.devices__heading { display: flex; justify-content: space-between; align-items: center; gap: var(--app-space-4); }
+.devices__heading h2 { margin: 0 0 var(--app-space-1); font-size: 1.15rem; color: var(--app-text); }
+.devices__heading p { margin: 0; font-size: .875rem; }
+.devices__heading-actions { display: flex; flex-wrap: wrap; gap: var(--app-space-2); }
+
+.devices__state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--app-space-2); min-height: 10rem; padding: var(--app-space-6); border: 1px dashed var(--app-border); text-align: center; color: var(--app-text-muted); }
+.devices__state strong { color: var(--app-text); }
+.devices__state-icon { font-size: 1.4rem; color: var(--app-primary); }
+
+.devices__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--app-space-4); margin: 0; padding: 0; list-style: none; }
+.device { display: flex; flex-direction: column; gap: var(--app-space-3); padding: var(--app-space-4); border: 1px solid var(--app-border); background: var(--app-surface-elevated); }
+.device__header { display: flex; align-items: flex-start; gap: var(--app-space-3); }
+.device__icon { margin-top: .2rem; font-size: 1.3rem; color: var(--app-primary); }
+.device__title { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.device__title h3 { margin: 0; font-size: 1rem; color: var(--app-text); overflow-wrap: anywhere; }
+.device__title span { font-size: .8rem; }
+
+.device__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--app-space-2) var(--app-space-4); margin: 0; }
+.device__facts div { min-width: 0; }
+.device__facts dt { color: var(--app-text-muted); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.device__facts dd { margin: 0; color: var(--app-text); font-weight: 600; overflow-wrap: anywhere; }
+.device__description { margin: 0; font-size: .85rem; overflow-wrap: anywhere; }
+.device__actions { display: flex; justify-content: flex-end; gap: var(--app-space-1); margin-top: auto; padding-top: var(--app-space-2); border-top: 1px solid var(--app-border); }
+
+@media (max-width: 480px) {
+  .devices__heading { flex-direction: column; align-items: flex-start; }
+}
