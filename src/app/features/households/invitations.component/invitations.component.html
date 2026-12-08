@@ -73,10 +73,32 @@
           label="Générer le code"
           icon="pi pi-ticket"
           [fluid]="true"
-          [disabled]="householdId.invalid || generating()"
+          [disabled]="householdId.invalid || generating() || replacingCode()"
           [loading]="generating()"
         />
       </form>
+
+      <div class="household-invitations__code-actions">
+        <p-button
+          type="button"
+          label="Régénérer le code"
+          icon="pi pi-refresh"
+          severity="secondary"
+          [fluid]="true"
+          [disabled]="householdId.invalid || generating() || replacingCode()"
+          [loading]="replacingCode()"
+          (onClick)="regenerate()"
+        />
+        <p-button
+          type="button"
+          label="Révoquer le code"
+          icon="pi pi-ban"
+          severity="danger"
+          [fluid]="true"
+          [disabled]="householdId.invalid || generating() || replacingCode()"
+          (onClick)="revoke()"
+        />
+      </div>
 
       <div role="status">
         @if (generatedCode(); as code) {

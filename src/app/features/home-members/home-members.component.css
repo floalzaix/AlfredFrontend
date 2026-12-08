@@ -13,3 +13,9 @@
   gap: 0.5rem;
   width: min(100%, 21rem);
 }
+
+.home-members__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

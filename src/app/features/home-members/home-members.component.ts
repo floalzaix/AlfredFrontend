@@ -1,14 +1,27 @@
-import { Component, computed, inject } from "@angular/core";
+import { Component, computed, inject, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
-import { MessageService } from "primeng/api";
+import { ConfirmationService, MessageService } from "primeng/api";
+import { ButtonModule } from "primeng/button";
+import { ConfirmDialogModule } from "primeng/confirmdialog";
 import { SelectModule } from "primeng/select";
 import { TableModule } from "primeng/table";
 import { ToastModule } from "primeng/toast";
 import {
-  catchError, distinctUntilChanged, map, Observable, of, startWith, switchMap, tap,
+  catchError,
+  combineLatest,
+  distinctUntilChanged,
+  finalize,
+  map,
+  Observable,
+  of,
+  startWith,
+  Subject,
+  switchMap,
+  tap,
 } from "rxjs";
 import { ApiError } from "../../core/models/error";
+import { AuthService } from "../auth/auth.service";
 import { HomeMember } from "./home-members.dto";
 import { HomeMembersService } from "./home-members.service";
 
@@ -18,21 +31,57 @@ type LoadState<T> =
   | { status: "error" };
 
 @Component({
-  imports: [ReactiveFormsModule, SelectModule, TableModule, ToastModule],
+  imports: [
+    ReactiveFormsModule,
+    ButtonModule,
+    ConfirmDialogModule,
+    SelectModule,
+    TableModule,
+    ToastModule,
+  ],
+  providers: [ConfirmationService],
   selector: "app-home-members-component",
   templateUrl: "./home-members.component.html",
   styleUrl: "./home-members.component.css",
 })
 export class HomeMembersComponent {
+  //
+  // Fields
+  //
+
   private readonly homeMembersService = inject(HomeMembersService);
+  private readonly authService = inject(AuthService);
   private readonly messageService = inject(MessageService);
+  private readonly confirmationService = inject(ConfirmationService);
+  private readonly membersRefresh$ = new Subject<void>();
+
+  //
+  // State
+  //
 
   readonly homeSelection = new FormControl<string | null>(null);
-  private readonly selectedHomeId = toSignal(this.homeSelection.valueChanges, { initialValue: null });
+  readonly managing = signal(false);
+  readonly currentUserId = toSignal(
+    this.authService.getUser().pipe(
+      map((user) => user.id),
+      catchError(() => of(null)),
+    ),
+    { initialValue: null },
+  );
+
+  private readonly selectedHomeId = toSignal(this.homeSelection.valueChanges, {
+    initialValue: null,
+  });
+
   private readonly memberResult = toSignal(
-    this.homeSelection.valueChanges.pipe(
-      distinctUntilChanged(),
-      switchMap((homeId) => {
+    combineLatest([
+      this.homeSelection.valueChanges.pipe(
+        startWith(this.homeSelection.value),
+        distinctUntilChanged(),
+      ),
+      this.membersRefresh$.pipe(startWith(undefined)),
+    ]).pipe(
+      switchMap(([homeId]) => {
         if (homeId === null) {
           return of(null);
         }
@@ -67,12 +116,103 @@ export class HomeMembersComponent {
       : undefined;
   });
 
+  readonly isAdmin = computed(() => this.selectedHome()?.role === "Admin");
+
   readonly members = computed((): LoadState<HomeMember[]> | undefined => {
     const result = this.memberResult();
-    return result && result.homeId === this.selectedHomeId() ? result.state : undefined;
+    return result && result.homeId === this.selectedHomeId()
+      ? result.state
+      : undefined;
   });
 
-  private load<T>(request: Observable<T>, summary: string): Observable<LoadState<T>> {
+  //
+  // Methods
+  //
+
+  public promote(member: HomeMember): void {
+    this.changeRole(member, "Admin");
+  }
+
+  public demote(member: HomeMember): void {
+    this.changeRole(member, "Member");
+  }
+
+  public remove(member: HomeMember): void {
+    const homeId = this.selectedHomeId();
+    if (!homeId || !member.userId || this.managing() || !this.isAdmin()) {
+      return;
+    }
+
+    this.confirmationService.confirm({
+      message: `Retirer ${member.username} du foyer ?`,
+      header: "Retirer un membre",
+      acceptLabel: "Retirer",
+      rejectLabel: "Annuler",
+      accept: () => {
+        this.managing.set(true);
+        this.homeMembersService
+          .removeMember(homeId, member.userId!)
+          .pipe(finalize(() => this.managing.set(false)))
+          .subscribe({
+            next: () => {
+              this.messageService.add({
+                severity: "success",
+                summary: "Membre retiré",
+                detail: `${member.username} a quitté le foyer.`,
+                life: 5000,
+              });
+              this.membersRefresh$.next();
+            },
+            error: (error: ApiError) => {
+              this.messageService.add({
+                severity: "error",
+                summary: error.title,
+                detail: error.detail,
+                life: 10000,
+              });
+            },
+          });
+      },
+    });
+  }
+
+  private changeRole(member: HomeMember, role: "Admin" | "Member"): void {
+    const homeId = this.selectedHomeId();
+    if (!homeId || !member.userId || this.managing() || !this.isAdmin()) {
+      return;
+    }
+
+    this.managing.set(true);
+    this.homeMembersService
+      .changeRole(homeId, member.userId, role)
+      .pipe(finalize(() => this.managing.set(false)))
+      .subscribe({
+        next: () => {
+          this.messageService.add({
+            severity: "success",
+            summary: "Rôle mis à jour",
+            detail: `${member.username} est maintenant ${
+              role === "Admin" ? "administrateur" : "membre"
+            }.`,
+            life: 5000,
+          });
+          this.membersRefresh$.next();
+        },
+        error: (error: ApiError) => {
+          this.messageService.add({
+            severity: "error",
+            summary: error.title,
+            detail: error.detail,
+            life: 10000,
+          });
+        },
+      });
+  }
+
+  private load<T>(
+    request: Observable<T>,
+    summary: string,
+  ): Observable<LoadState<T>> {
     return request.pipe(
       map((data): LoadState<T> => ({ status: "ready", data })),
       catchError((error: unknown) => {

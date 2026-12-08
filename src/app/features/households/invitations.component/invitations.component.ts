@@ -37,6 +37,7 @@ export class HouseholdInvitationsComponent {
   readonly generating = signal(false);
   readonly generatedCode = signal("");
   readonly joined = signal(false);
+  readonly replacingCode = signal(false);
 
   //
   // Forms
@@ -112,6 +113,68 @@ export class HouseholdInvitationsComponent {
             severity: "success",
             summary: "Code généré",
             detail: "Partagez ce code avec la personne à inviter.",
+            life: 5000,
+          });
+        },
+        error: (error: ApiError) => {
+          this.toastService.add({
+            severity: "error",
+            summary: error.title,
+            detail: error.detail,
+            life: 10000,
+          });
+        },
+      });
+  }
+
+  public regenerate(): void {
+    if (this.householdId.invalid || this.replacingCode()) {
+      this.householdId.markAsTouched();
+      return;
+    }
+
+    this.replacingCode.set(true);
+    this.invitationsService
+      .regenerateInvitationCode(this.householdId.value)
+      .pipe(finalize(() => this.replacingCode.set(false)))
+      .subscribe({
+        next: (code) => {
+          this.generatedCode.set(code);
+          this.toastService.add({
+            severity: "success",
+            summary: "Code régénéré",
+            detail: "L'ancien code ne fonctionne plus.",
+            life: 5000,
+          });
+        },
+        error: (error: ApiError) => {
+          this.toastService.add({
+            severity: "error",
+            summary: error.title,
+            detail: error.detail,
+            life: 10000,
+          });
+        },
+      });
+  }
+
+  public revoke(): void {
+    if (this.householdId.invalid || this.replacingCode()) {
+      this.householdId.markAsTouched();
+      return;
+    }
+
+    this.replacingCode.set(true);
+    this.invitationsService
+      .revokeInvitationCode(this.householdId.value)
+      .pipe(finalize(() => this.replacingCode.set(false)))
+      .subscribe({
+        next: () => {
+          this.generatedCode.set("");
+          this.toastService.add({
+            severity: "success",
+            summary: "Code révoqué",
+            detail: "Plus aucun code n'est actif pour ce foyer.",
             life: 5000,
           });
         },
