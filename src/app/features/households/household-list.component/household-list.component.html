@@ -1,0 +1,93 @@
+<p-toast />
+
+<main class="households-dashboard app-page">
+  <header class="households-dashboard__topbar">
+    <div class="households-dashboard__brand">
+      <span class="households-dashboard__mark">A</span>
+      <span>ALFRED</span>
+    </div>
+    <span class="households-dashboard__context">ESPACE DOMOTIQUE</span>
+  </header>
+
+  <section class="households-dashboard__intro">
+    <div>
+      <p class="households-dashboard__eyebrow">VOTRE ESPACE PERSONNEL</p>
+      <h1 class="app-title">Mes foyers</h1>
+      <p class="app-subtitle">Retrouvez vos logements et gérez leur environnement connecté.</p>
+    </div>
+    <div class="households-dashboard__count" aria-live="polite">
+      <strong>{{ households().length }}</strong>
+      <span>{{ households().length > 1 ? "foyers" : "foyer" }}</span>
+    </div>
+  </section>
+
+  <section class="households-dashboard__section" aria-labelledby="households-list-title">
+    <div class="households-dashboard__section-heading">
+      <div>
+        <h2 id="households-list-title">Vos espaces</h2>
+        <p class="app-muted">Sélectionnez un foyer pour accéder à ses équipements.</p>
+      </div>
+      <p-button label="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true"
+        [loading]="isLoading()" (onClick)="loadHouseholds()" />
+    </div>
+
+    @if (isLoading()) {
+      <div class="households-state" role="status">
+        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+        <span>Chargement de vos foyers…</span>
+      </div>
+    } @else if (households().length === 0) {
+      <div class="households-empty">
+        <div class="households-empty__icon"><i class="pi pi-home" aria-hidden="true"></i></div>
+        <h3>Aucun foyer pour le moment</h3>
+        <p class="app-muted">Créez votre premier foyer pour commencer à organiser vos appareils connectés.</p>
+      </div>
+    } @else {
+      <div class="households-grid">
+        @for (household of households(); track household.id) {
+          <article class="household-card">
+            <div class="household-card__visual">
+              <i class="pi pi-home" aria-hidden="true"></i>
+              <p-tag [value]="household.role === 'Admin' ? 'Administrateur' : 'Membre'"
+                [severity]="household.role === 'Admin' ? 'info' : 'secondary'" />
+            </div>
+            <div class="household-card__body">
+              @if (selectedHousehold() === household.id) {
+                <span class="household-card__selected"><i class="pi pi-check-circle" aria-hidden="true"></i> Foyer sélectionné</span>
+              }
+              <h3>{{ household.name }}</h3>
+              <p class="app-muted">Créé le {{ household.createdAt | date:"dd/MM/yyyy" }}</p>
+            </div>
+            <footer class="household-card__footer">
+              <span><i class="pi pi-shield" aria-hidden="true"></i> {{ household.role === "Admin" ? "Gestion complète" : "Accès membre" }}</span>
+              <div class="household-card__actions">
+                <p-button [label]="selectedHousehold() === household.id ? 'Sélectionné' : 'Sélectionner'"
+                  [icon]="selectedHousehold() === household.id ? 'pi pi-check' : 'pi pi-arrow-right'"
+                  iconPos="right" [text]="true" (onClick)="selectHousehold(household.id)"
+                  [attr.aria-label]="'Sélectionner le foyer ' + household.name" />
+                @if (household.role === "Admin") {
+                  <p-button label="Supprimer" icon="pi pi-trash" severity="danger" [text]="true"
+                    [loading]="deletingHouseholdId() === household.id"
+                    [disabled]="deletingHouseholdId() !== null"
+                    (onClick)="deleteHousehold(household)"
+                    [attr.aria-label]="'Supprimer le foyer ' + household.name" />
+                }
+              </div>
+            </footer>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="households-dashboard__create" aria-labelledby="create-household-heading">
+    <div class="households-dashboard__create-copy">
+      <span class="households-dashboard__create-icon"><i class="pi pi-plus" aria-hidden="true"></i></span>
+      <div>
+        <h2 id="create-household-heading">Un nouveau logement ?</h2>
+        <p class="app-muted">Ajoutez un foyer pour commencer à centraliser sa domotique.</p>
+      </div>
+    </div>
+    <app-create-household-component (householdCreated)="onHouseholdCreated()" />
+  </section>
+</main>

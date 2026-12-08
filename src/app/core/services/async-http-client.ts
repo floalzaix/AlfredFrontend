@@ -68,6 +68,16 @@ export class AsyncHttpClient {
     )
   }
 
+  public patch<T>({ endpoint, json } : {
+    endpoint: string,
+    json: Record<string, any>
+  }): Observable<T> {
+    return this.http_client.patch<T>(
+      this.prepareUrl(endpoint),
+      json
+    )
+  }
+
   public delete<T>(endpoint: string): Observable<T> {
     return this.http_client.delete<T>(
       this.prepareUrl(endpoint)

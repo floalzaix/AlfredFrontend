@@ -1,0 +1,89 @@
+<p-confirmdialog />
+
+<section class="rooms" aria-labelledby="rooms-title">
+  <div class="rooms__heading">
+    <div>
+      <h2 id="rooms-title">Pièces</h2>
+      <p class="app-muted">
+        {{ isAdmin() ? "Organisez les pièces de ce foyer." : "Les pièces de ce foyer." }}
+      </p>
+    </div>
+    <p-button label="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true"
+      [loading]="isLoading()" (onClick)="loadRooms()" />
+  </div>
+
+  @if (isAdmin()) {
+    <form class="rooms__create" (ngSubmit)="createRoom()">
+      <p-floatlabel variant="on">
+        <input pInputText id="room-create-name" type="text" [formControl]="createName" maxlength="100"
+          autocomplete="off" [attr.aria-invalid]="createName.invalid && createName.touched"
+          aria-describedby="room-create-error" />
+        <label for="room-create-name">Nom de la nouvelle pièce</label>
+      </p-floatlabel>
+      <p-button type="submit" label="Ajouter la pièce" icon="pi pi-plus"
+        [loading]="isCreating()" [disabled]="isCreating()" />
+    </form>
+    @if (createName.touched && createName.invalid) {
+      <small id="room-create-error" class="rooms__error" role="alert">
+        @if (createName.hasError("maxlength")) {
+          Le nom ne doit pas dépasser 100 caractères.
+        } @else {
+          Le nom de la pièce est obligatoire.
+        }
+      </small>
+    }
+  }
+
+  @if (isLoading() && rooms().length === 0) {
+    <div class="rooms__state" role="status">
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      <span>Chargement des pièces…</span>
+    </div>
+  } @else if (rooms().length === 0) {
+    <div class="rooms__state">
+      <i class="pi pi-th-large rooms__state-icon" aria-hidden="true"></i>
+      <strong>Aucune pièce pour le moment</strong>
+      <span>
+        {{ isAdmin() ? "Ajoutez une première pièce avec le champ ci-dessus." : "Un administrateur du foyer peut en ajouter." }}
+      </span>
+    </div>
+  } @else {
+    <ul class="rooms__list">
+      @for (room of rooms(); track room.id) {
+        <li class="room">
+          <i class="pi pi-box room__icon" aria-hidden="true"></i>
+
+          @if (editingRoomId() === room.id) {
+            <form class="room__edit" (ngSubmit)="renameRoom(room)">
+              <input pInputText type="text" [formControl]="editName" maxlength="100" autocomplete="off"
+                [attr.aria-label]="'Nouveau nom de la pièce ' + room.name"
+                [attr.aria-invalid]="editName.invalid" (keydown.escape)="cancelEditing()" />
+              <p-button type="submit" icon="pi pi-check" [text]="true" ariaLabel="Enregistrer le nom"
+                [loading]="busyRoomId() === room.id" [disabled]="editName.invalid" />
+              <p-button icon="pi pi-times" severity="secondary" [text]="true" ariaLabel="Annuler"
+                (onClick)="cancelEditing()" />
+            </form>
+          } @else {
+            <div class="room__body">
+              <span class="room__name">{{ room.name }}</span>
+              <span class="room__meta app-muted">
+                {{ room.deviceCount }} {{ room.deviceCount > 1 ? "appareils" : "appareil" }}
+              </span>
+            </div>
+
+            @if (isAdmin()) {
+              <div class="room__actions">
+                <p-button icon="pi pi-pencil" severity="secondary" [text]="true"
+                  [disabled]="busyRoomId() !== null" (onClick)="startEditing(room)"
+                  [ariaLabel]="'Renommer la pièce ' + room.name" />
+                <p-button icon="pi pi-trash" severity="danger" [text]="true"
+                  [loading]="busyRoomId() === room.id" [disabled]="busyRoomId() !== null"
+                  (onClick)="confirmDelete(room)" [ariaLabel]="'Supprimer la pièce ' + room.name" />
+              </div>
+            }
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

@@ -1,3 +1,4 @@
 export const environment = {
-    apiBaseUrl: 'http://localhost:5050/api'
+  // Les routes Swagger sont exposées directement sous /auth, /households, etc.
+  apiBaseUrl: 'http://localhost:5050'
 };

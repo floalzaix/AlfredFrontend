@@ -1,0 +1,9 @@
+:host { display: block; width: min(100%, 34rem); }
+.household-create { display: flex; flex-direction: column; gap: var(--app-space-6); padding: clamp(1.5rem, 4vw, 2.5rem); background: var(--app-surface-elevated); }
+.household-create__header { display: flex; flex-direction: column; gap: var(--app-space-2); }
+.household-create__eyebrow { margin: 0; color: var(--app-primary); font-size: .75rem; font-weight: 700; letter-spacing: .12em; }
+.household-create__header .app-title, .household-create__header .app-muted { margin: 0; }
+.household-create__form { width: 100%; }
+:host ::ng-deep .household-create__form .p-floatlabel, :host ::ng-deep .household-create__form .p-inputtext { display: block; width: 100%; }
+.household-create__error { color: var(--p-red-500); }
+.household-create__success { display: flex; flex-direction: column; gap: var(--app-space-1); padding: var(--app-space-4); border-left: 3px solid var(--app-primary); background: var(--app-surface); }
