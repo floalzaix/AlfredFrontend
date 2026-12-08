@@ -180,9 +180,12 @@ export class SceneFormComponent {
   }
 
   public moveLight(index: number, offset: -1 | 1): void {
+    const target = index + offset;
+    if (target < 0 || target >= this.selectedIds().length) {
+      return;
+    }
     this.selectedIds.update((ids) => {
       const next = [...ids];
-      const target = index + offset;
       [next[index], next[target]] = [next[target], next[index]];
       return next;
     });
@@ -195,8 +198,12 @@ export class SceneFormComponent {
   }
 
   public save(): void {
+    if (this.isSaving()) {
+      return;
+    }
+
     const scene = this.toSaveScene();
-    if (!scene || this.isSaving()) {
+    if (!scene) {
       this.form.markAllAsTouched();
       this.showError(
         new ApiError("Scène incomplète", "Donnez un nom à la scène et choisissez au moins 2 lumières."),
