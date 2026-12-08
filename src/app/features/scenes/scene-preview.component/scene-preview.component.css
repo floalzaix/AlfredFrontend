@@ -1,0 +1,7 @@
+:host { display: block; max-width: 100%; overflow-x: auto; }
+
+.preview { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.preview__cell { aspect-ratio: 1; border: 1px solid var(--app-border); }
+.preview__cell--off { background: repeating-linear-gradient(45deg, var(--app-surface), var(--app-surface) 4px, var(--app-border) 4px, var(--app-border) 8px); }
+/* Text for screen readers; sighted users see the colors. */
+.preview__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

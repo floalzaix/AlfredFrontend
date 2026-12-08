@@ -1,0 +1,26 @@
+:host { display: contents; }
+
+.scene-form { display: flex; flex-direction: column; gap: var(--app-space-4); }
+.scene-form__field { display: flex; flex-direction: column; gap: var(--app-space-1); }
+.scene-form__field label,
+.scene-form__field > span { font-size: .85rem; font-weight: 600; color: var(--app-text); }
+.scene-form__columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--app-space-4); }
+
+.scene-form__block { display: flex; flex-direction: column; gap: var(--app-space-3); margin: 0; padding: var(--app-space-4); border: 1px solid var(--app-border); background: var(--app-surface); }
+.scene-form__block legend { padding: 0 var(--app-space-2); color: var(--app-text); font-weight: 700; }
+
+.scene-form__lights { display: flex; flex-direction: column; gap: var(--app-space-1); margin: 0; padding: 0; list-style: none; }
+.scene-form__lights li { display: flex; align-items: center; gap: var(--app-space-1); }
+.scene-form__position { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; flex: none; background: var(--app-primary); color: var(--app-primary-contrast); font-size: .75rem; font-weight: 700; }
+.scene-form__light-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.scene-form__add { display: flex; gap: var(--app-space-2); }
+.scene-form__add p-select { flex: 1; min-width: 0; }
+
+.scene-form__colors { display: flex; flex-wrap: wrap; gap: var(--app-space-4); }
+.scene-form__color { display: flex; align-items: center; gap: var(--app-space-2); font-size: .85rem; font-weight: 600; }
+
+.scene-form__preview { display: flex; flex-direction: column; gap: var(--app-space-2); }
+.scene-form__preview h3 { margin: 0; font-size: .95rem; color: var(--app-text); }
+.scene-form__actions { display: flex; justify-content: flex-end; gap: var(--app-space-2); }
+
+:host ::ng-deep .scene-form .p-select { width: 100%; }
