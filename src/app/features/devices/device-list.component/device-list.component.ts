@@ -2,20 +2,13 @@ import { Component, effect, inject, input, output, signal } from "@angular/core"
 import { ConfirmationService, MessageService } from "primeng/api";
 import { ButtonModule } from "primeng/button";
 import { ConfirmDialogModule } from "primeng/confirmdialog";
-import { TagModule } from "primeng/tag";
 import { forkJoin } from "rxjs";
 import { ApiError } from "../../../core/models/error";
 import { RoomSummary } from "../../rooms/room.dto";
 import { RoomsService } from "../../rooms/rooms.service";
+import { DeviceCardComponent } from "../device-card.component/device-card.component";
 import { DeviceFormComponent } from "../device-form.component/device-form.component";
-import {
-  DEVICE_PROTOCOL_LABELS,
-  DEVICE_READING_LABELS,
-  DEVICE_TYPE_ICONS,
-  DEVICE_TYPE_LABELS,
-  Device,
-  DeviceReading,
-} from "../device.dto";
+import { Device } from "../device.dto";
 import { DevicesService } from "../devices.service";
 
 /**
@@ -28,7 +21,7 @@ import { DevicesService } from "../devices.service";
  * Emits devicesChanged so the page can refresh the room counters.
  */
 @Component({
-  imports: [ButtonModule, ConfirmDialogModule, DeviceFormComponent, TagModule],
+  imports: [ButtonModule, ConfirmDialogModule, DeviceCardComponent, DeviceFormComponent],
   providers: [ConfirmationService],
   selector: "app-device-list-component",
   styleUrl: "./device-list.component.css",
@@ -58,10 +51,6 @@ export class DeviceListComponent {
   readonly isFormVisible = signal(false);
   readonly editedDevice = signal<Device | null>(null);
   readonly deletingDeviceId = signal<string | null>(null);
-
-  readonly typeLabels = DEVICE_TYPE_LABELS;
-  readonly typeIcons = DEVICE_TYPE_ICONS;
-  readonly protocolLabels = DEVICE_PROTOCOL_LABELS;
 
   //
   //   Constructors
@@ -120,22 +109,6 @@ export class DeviceListComponent {
       rejectButtonProps: { severity: "secondary", outlined: true },
       accept: () => this.deleteDevice(device),
     });
-  }
-
-  public readingLabel(reading: DeviceReading): string {
-    return DEVICE_READING_LABELS[reading.key] ?? reading.key;
-  }
-
-  public readingValue(reading: DeviceReading): string {
-    if (reading.value === "on") {
-      return "Allumé";
-    }
-    if (reading.value === "off") {
-      return "Éteint";
-    }
-
-    const value = reading.value.replace(".", ",");
-    return reading.unit ? `${value} ${reading.unit}` : value;
   }
 
   private deleteDevice(device: Device): void {

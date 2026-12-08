@@ -1,0 +1,108 @@
+<p-toast />
+
+<main class="room-detail app-page">
+  <header class="room-detail__topbar">
+    <a class="room-detail__link" [routerLink]="['/households', householdId()]">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      <span>{{ household()?.name ?? "Retour au foyer" }}</span>
+    </a>
+    <a class="room-detail__link" routerLink="/profile">
+      <i class="pi pi-user" aria-hidden="true"></i>
+      <span>Mon profil</span>
+    </a>
+  </header>
+
+  @if (isLoading() && !room()) {
+    <div class="room-detail__state" role="status">
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      <span>Chargement de la pièce…</span>
+    </div>
+  } @else if (room(); as current) {
+    <section class="room-detail__intro" aria-labelledby="room-title">
+      <p class="room-detail__eyebrow">PIÈCE</p>
+      <div class="room-detail__title-row">
+        <h1 id="room-title" class="app-title">{{ current.name }}</h1>
+        <p-button label="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true"
+          [loading]="isLoading()" (onClick)="load()" />
+      </div>
+      <p class="app-muted">
+        {{ roomDevices().length }} {{ roomDevices().length > 1 ? "appareils" : "appareil" }} dans cette pièce
+      </p>
+    </section>
+
+    @if (isAdmin()) {
+      <section class="room-detail__add" aria-labelledby="room-add-title">
+        <h2 id="room-add-title">Ajouter un appareil à la pièce</h2>
+        @if (addableDevices().length === 0) {
+          <p class="app-muted">
+            {{ householdDevices().length === 0
+              ? "Aucun appareil n'est connecté au foyer. Connectez-en un depuis la page du foyer."
+              : "Tous les appareils du foyer sont déjà dans cette pièce." }}
+          </p>
+        } @else {
+          <form class="room-detail__add-form" (ngSubmit)="addDevice()">
+            <p-select [formControl]="deviceToAdd" [options]="addableDevices()" optionLabel="label"
+              optionValue="value" placeholder="Choisir un appareil du foyer" ariaLabel="Appareil à ajouter"
+              [filter]="addableDevices().length > 6" appendTo="body" />
+            <p-button type="submit" label="Ajouter" icon="pi pi-plus"
+              [disabled]="!deviceToAdd.value || busyDeviceId() !== null"
+              [loading]="busyDeviceId() !== null && busyDeviceId() === deviceToAdd.value" />
+          </form>
+          <small class="app-muted">Un appareil déjà rangé ailleurs est déplacé ici : il n'est que dans une pièce à la fois.</small>
+        }
+      </section>
+    }
+
+    @if (roomDevices().length === 0) {
+      <div class="room-detail__state">
+        <i class="pi pi-th-large room-detail__state-icon" aria-hidden="true"></i>
+        <strong>Aucun appareil dans cette pièce</strong>
+        <span>
+          {{ isAdmin() ? "Ajoutez un appareil du foyer avec le champ ci-dessus." : "Un administrateur du foyer peut en ajouter." }}
+        </span>
+      </div>
+    } @else {
+      <ul class="room-detail__grid">
+        @for (device of roomDevices(); track device.id) {
+          <li>
+            <app-device-card-component [device]="device" [showRoom]="false">
+              @if (isAdmin()) {
+                <ng-container ngProjectAs="[deviceActions]">
+                  <p-button label="Changer de pièce" icon="pi pi-arrow-right-arrow-left" severity="secondary"
+                    [text]="true" [disabled]="busyDeviceId() !== null || otherRooms().length === 0"
+                    (onClick)="openMove(device)" [ariaLabel]="'Changer la pièce de ' + device.name" />
+                  <p-button label="Retirer" icon="pi pi-sign-out" severity="danger" [text]="true"
+                    [loading]="busyDeviceId() === device.id" [disabled]="busyDeviceId() !== null"
+                    (onClick)="removeFromRoom(device)" [ariaLabel]="'Retirer ' + device.name + ' de la pièce'" />
+                </ng-container>
+              }
+            </app-device-card-component>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <div class="room-detail__state">
+      <i class="pi pi-th-large room-detail__state-icon" aria-hidden="true"></i>
+      <strong>Pièce introuvable</strong>
+      <span>Cette pièce n'existe pas ou vous n'avez pas accès à ce foyer.</span>
+      <a class="room-detail__link" [routerLink]="['/households', householdId()]">Retour au foyer</a>
+    </div>
+  }
+</main>
+
+<p-dialog header="Changer de pièce" [modal]="true" [visible]="movingDevice() !== null"
+  (visibleChange)="$event || movingDevice.set(null)" [draggable]="false" [style]="{ width: 'min(28rem, 92vw)' }">
+  @if (movingDevice(); as device) {
+    <form class="room-detail__move" (ngSubmit)="confirmMove()">
+      <p>Dans quelle pièce déplacer « {{ device.name }} » ? Il garde son historique.</p>
+      <p-select [formControl]="targetRoom" [options]="otherRooms()" optionLabel="label" optionValue="value"
+        placeholder="Choisir une pièce" ariaLabel="Nouvelle pièce" appendTo="body" />
+      <div class="room-detail__move-actions">
+        <p-button label="Annuler" severity="secondary" [outlined]="true" (onClick)="movingDevice.set(null)" />
+        <p-button type="submit" label="Déplacer" icon="pi pi-check" [disabled]="!targetRoom.value"
+          [loading]="busyDeviceId() === device.id" />
+      </div>
+    </form>
+  }
+</p-dialog>

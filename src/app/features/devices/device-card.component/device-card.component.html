@@ -1,0 +1,38 @@
+<article class="device">
+  <div class="device__header">
+    <i [class]="typeIcons[device().model.type]" class="device__icon" aria-hidden="true"></i>
+    <div class="device__title">
+      <h3>{{ device().name }}</h3>
+      <span class="app-muted">{{ typeLabels[device().model.type] }} · {{ device().model.name }}</span>
+    </div>
+    <p-tag [value]="device().status === 'Online' ? 'En ligne' : 'Hors ligne'"
+      [severity]="device().status === 'Online' ? 'success' : 'danger'" />
+  </div>
+
+  <dl class="device__facts">
+    @if (showRoom()) {
+      <div>
+        <dt>Pièce</dt>
+        <dd>{{ device().roomName ?? "Aucune pièce" }}</dd>
+      </div>
+    }
+    <div>
+      <dt>Protocole</dt>
+      <dd>{{ protocolLabels[device().model.protocol] }}</dd>
+    </div>
+    @for (reading of device().readings; track reading.key) {
+      <div>
+        <dt>{{ readingLabel(reading) }}</dt>
+        <dd>{{ readingValue(reading) }}</dd>
+      </div>
+    }
+  </dl>
+
+  @if (device().description) {
+    <p class="device__description app-muted">{{ device().description }}</p>
+  }
+
+  <div class="device__actions">
+    <ng-content select="[deviceActions]" />
+  </div>
+</article>

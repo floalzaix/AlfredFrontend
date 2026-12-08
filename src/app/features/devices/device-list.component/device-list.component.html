@@ -33,48 +33,19 @@
   } @else {
     <ul class="devices__grid">
       @for (device of devices(); track device.id) {
-        <li class="device">
-          <div class="device__header">
-            <i [class]="typeIcons[device.model.type]" class="device__icon" aria-hidden="true"></i>
-            <div class="device__title">
-              <h3>{{ device.name }}</h3>
-              <span class="app-muted">{{ typeLabels[device.model.type] }} · {{ device.model.name }}</span>
-            </div>
-            <p-tag [value]="device.status === 'Online' ? 'En ligne' : 'Hors ligne'"
-              [severity]="device.status === 'Online' ? 'success' : 'danger'" />
-          </div>
-
-          <dl class="device__facts">
-            <div>
-              <dt>Pièce</dt>
-              <dd>{{ device.roomName ?? "Aucune pièce" }}</dd>
-            </div>
-            <div>
-              <dt>Protocole</dt>
-              <dd>{{ protocolLabels[device.model.protocol] }}</dd>
-            </div>
-            @for (reading of device.readings; track reading.key) {
-              <div>
-                <dt>{{ readingLabel(reading) }}</dt>
-                <dd>{{ readingValue(reading) }}</dd>
-              </div>
+        <li>
+          <app-device-card-component [device]="device">
+            @if (isAdmin()) {
+              <ng-container ngProjectAs="[deviceActions]">
+                <p-button label="Modifier" icon="pi pi-pencil" severity="secondary" [text]="true"
+                  [disabled]="deletingDeviceId() !== null" (onClick)="openEdit(device)"
+                  [ariaLabel]="'Modifier l\'appareil ' + device.name" />
+                <p-button label="Supprimer" icon="pi pi-trash" severity="danger" [text]="true"
+                  [loading]="deletingDeviceId() === device.id" [disabled]="deletingDeviceId() !== null"
+                  (onClick)="confirmDelete(device)" [ariaLabel]="'Supprimer l\'appareil ' + device.name" />
+              </ng-container>
             }
-          </dl>
-
-          @if (device.description) {
-            <p class="device__description app-muted">{{ device.description }}</p>
-          }
-
-          @if (isAdmin()) {
-            <div class="device__actions">
-              <p-button label="Modifier" icon="pi pi-pencil" severity="secondary" [text]="true"
-                [disabled]="deletingDeviceId() !== null" (onClick)="openEdit(device)"
-                [ariaLabel]="'Modifier l\'appareil ' + device.name" />
-              <p-button label="Supprimer" icon="pi pi-trash" severity="danger" [text]="true"
-                [loading]="deletingDeviceId() === device.id" [disabled]="deletingDeviceId() !== null"
-                (onClick)="confirmDelete(device)" [ariaLabel]="'Supprimer l\'appareil ' + device.name" />
-            </div>
-          }
+          </app-device-card-component>
         </li>
       }
     </ul>
