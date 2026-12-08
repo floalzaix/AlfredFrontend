@@ -1,0 +1,207 @@
+<p-toast />
+<p-confirmdialog />
+<main class="catalog app-page app-stack" aria-labelledby="catalog-title">
+  <p-button
+    label="Mes foyers"
+    icon="pi pi-arrow-left"
+    routerLink="/households"
+    severity="secondary"
+    [text]="true"
+  />
+  <header class="catalog__heading">
+    <div>
+      <p class="app-muted">ADMINISTRATION PLATEFORME</p>
+      <h1 id="catalog-title" class="app-title">Catalogue d’appareils compatibles</h1>
+      <p class="app-subtitle">Gérez les modèles proposés aux administrateurs de foyer.</p>
+    </div>
+    <div class="catalog__actions">
+      <p-button
+        label="Actualiser"
+        icon="pi pi-refresh"
+        severity="secondary"
+        [outlined]="true"
+        [loading]="isLoading()"
+        [disabled]="isSaving() || changingStatusId() !== null"
+        (onClick)="load()"
+      />
+      <p-button
+        label="Ajouter une entrée"
+        icon="pi pi-plus"
+        [disabled]="isLoading() || isSaving() || changingStatusId() !== null || hasLoadError()"
+        (onClick)="openForm()"
+      />
+    </div>
+  </header>
+  <p class="app-muted">
+    Une entrée désactivée reste visible ici et conserve les appareils déjà connectés.
+  </p>
+  @if (hasLoadError()) {
+    <p role="alert">Le catalogue n’a pas pu être chargé. Utilisez « Actualiser » pour réessayer.</p>
+  }
+  <section
+    class="app-surface catalog__table"
+    aria-label="Entrées du catalogue"
+    [attr.aria-busy]="isLoading()"
+  >
+    <p-table
+      [value]="entries()"
+      dataKey="id"
+      [loading]="isLoading()"
+      [paginator]="entries().length > 10"
+      [rows]="10"
+      [tableStyle]="{ 'min-width': '52rem' }"
+    >
+      <ng-template #header>
+        <tr>
+          <th scope="col">Modèle</th>
+          <th scope="col">Fabricant</th>
+          <th scope="col">Type</th>
+          <th scope="col">Protocole</th>
+          <th scope="col">Statut</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-row>
+        @let entry = asEntry(row);
+        <tr>
+          <td>{{ entry.name }}</td>
+          <td>{{ entry.manufacturer }}</td>
+          <td>{{ typeLabels[entry.type] }}</td>
+          <td>{{ protocolLabels[entry.protocol] }}</td>
+          <td>
+            <p-tag
+              [value]="entry.isActive ? 'Active' : 'Désactivée'"
+              [severity]="entry.isActive ? 'success' : 'secondary'"
+            />
+          </td>
+          <td>
+            <div class="catalog__actions">
+              <p-button
+                label="Modifier"
+                icon="pi pi-pencil"
+                severity="secondary"
+                [text]="true"
+                [ariaLabel]="'Modifier ' + entry.name"
+                [disabled]="isLoading() || changingStatusId() !== null"
+                (onClick)="openForm(entry)"
+              />
+              <p-button
+                [label]="entry.isActive ? 'Désactiver' : 'Réactiver'"
+                [severity]="entry.isActive ? 'danger' : 'secondary'"
+                [text]="true"
+                [ariaLabel]="(entry.isActive ? 'Désactiver ' : 'Réactiver ') + entry.name"
+                [loading]="changingStatusId() === entry.id"
+                [disabled]="isLoading() || changingStatusId() !== null"
+                (onClick)="confirmStatusChange(entry)"
+              />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage
+        ><tr>
+          <td colspan="6">
+            {{
+              isLoading()
+                ? 'Chargement du catalogue…'
+                : hasLoadError()
+                  ? 'Catalogue indisponible.'
+                  : 'Aucune entrée. Ajoutez un premier modèle compatible.'
+            }}
+          </td>
+        </tr></ng-template
+      >
+    </p-table>
+  </section>
+</main>
+
+<p-dialog
+  [header]="editedEntry() ? 'Modifier une entrée' : 'Ajouter une entrée'"
+  [visible]="isFormVisible()"
+  (visibleChange)="isFormVisible.set($event)"
+  [modal]="true"
+  [closable]="!isSaving()"
+  [closeOnEscape]="!isSaving()"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(34rem, 94vw)' }"
+>
+  <form class="app-stack catalog__form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="app-stack--tight">
+      <label for="catalog-name">Nom du modèle</label>
+      <input
+        pInputText
+        id="catalog-name"
+        formControlName="name"
+        maxlength="100"
+        required
+        [attr.aria-invalid]="form.controls.name.touched && form.controls.name.invalid"
+        aria-describedby="catalog-name-error"
+      />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <small id="catalog-name-error" role="alert">Indiquez un nom de 1 à 100 caractères.</small>
+      }
+    </div>
+    <div class="app-stack--tight">
+      <label for="catalog-manufacturer">Fabricant</label>
+      <input
+        pInputText
+        id="catalog-manufacturer"
+        formControlName="manufacturer"
+        maxlength="100"
+        required
+        [attr.aria-invalid]="
+          form.controls.manufacturer.touched && form.controls.manufacturer.invalid
+        "
+        aria-describedby="catalog-manufacturer-error"
+      />
+      @if (form.controls.manufacturer.touched && form.controls.manufacturer.invalid) {
+        <small id="catalog-manufacturer-error" role="alert"
+          >Indiquez un fabricant de 1 à 100 caractères.</small
+        >
+      }
+    </div>
+    <div class="app-stack--tight">
+      <label for="catalog-type">Type d’appareil</label>
+      <p-select
+        inputId="catalog-type"
+        formControlName="type"
+        [options]="types"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Choisir un type"
+        appendTo="body"
+        [invalid]="form.controls.type.touched && form.controls.type.invalid"
+      />
+      @if (form.controls.type.touched && form.controls.type.invalid) {
+        <small role="alert">Choisissez un type.</small>
+      }
+    </div>
+    <div class="app-stack--tight">
+      <label for="catalog-protocol">Protocole</label>
+      <p-select
+        inputId="catalog-protocol"
+        formControlName="protocol"
+        [options]="protocols"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Choisir un protocole"
+        appendTo="body"
+        [invalid]="form.controls.protocol.touched && form.controls.protocol.invalid"
+      />
+      @if (form.controls.protocol.touched && form.controls.protocol.invalid) {
+        <small role="alert">Choisissez un protocole.</small>
+      }
+    </div>
+    <div class="catalog__actions">
+      <p-button
+        label="Annuler"
+        severity="secondary"
+        [text]="true"
+        [disabled]="isSaving()"
+        (onClick)="isFormVisible.set(false)"
+      />
+      <p-button label="Enregistrer" type="submit" [loading]="isSaving()" />
+    </div>
+  </form>
+</p-dialog>
