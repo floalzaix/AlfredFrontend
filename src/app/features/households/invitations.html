@@ -1,4 +1,5 @@
 <p-toast />
+<p-confirmdialog />
 <main class="app-page">
   <header><span>Alfred</span><h1>Invitations aux foyers</h1></header>
   <div class="panels">
@@ -19,12 +20,30 @@
       <form (submit)="$event.preventDefault(); generate()">
         <label for="household-id">Identifiant du foyer</label>
         <input id="household-id" pInputText [formControl]="household" autocomplete="off" spellcheck="false"
-          aria-describedby="household-help" [readOnly]="generating()" (input)="generatedCode.set('')" />
+          aria-describedby="household-help" [readOnly]="generating()" (input)="generatedCode.set(''); members.set([]); membersLoaded.set(false)" />
         <p-button type="submit" label="GÃ©nÃ©rer le code" [disabled]="household.invalid || generating()" [loading]="generating()" />
       </form>
+      <p-button label="Régénérer le code" [disabled]="household.invalid || generating()" (onClick)="replaceCode(true)" />
+      <p-button label="Révoquer le code" [disabled]="household.invalid || generating()" (onClick)="replaceCode(false)" />
       <div role="status">@if (generatedCode()) {
         <p>Code Ã  partager</p><strong class="share-code">{{ generatedCode() }}</strong>
       }</div>
+    </section>
+    <section class="app-surface">
+      <h2>Gérer les membres</h2>
+      <p class="app-muted">Utilisez l’identifiant du foyer indiqué ci-dessus.</p>
+      <p-button label="Afficher les membres" [disabled]="household.invalid || managing()" (onClick)="loadMembers()" />
+      @if (membersLoaded()) {
+        <ul>
+          @for (member of members(); track member.userId) {
+            <li>
+              <strong>{{ member.username }}</strong> — {{ member.role === 0 ? "Administrateur" : "Membre" }}
+              <p-button [label]="member.role === 0 ? 'Rétrograder' : 'Promouvoir'" [disabled]="managing()" (onClick)="changeRole(member)" />
+              <p-button label="Retirer" [disabled]="managing()" (onClick)="remove(member)" />
+            </li>
+          }
+        </ul>
+      }
     </section>
   </div>
 </main>
