@@ -42,7 +42,18 @@ export const DeviceReadingSchema = z.object({
   key: z.string(),
   value: z.string(),
   unit: z.string().nullable(),
+  measuredAt: z.string().datetime({ offset: true }).nullish().default(null),
 });
+
+export const SensorHistorySchema = z.object({
+  period: z.enum(["24h", "7d"]),
+  from: z.string().datetime({ offset: true }),
+  to: z.string().datetime({ offset: true }),
+  readings: z.array(DeviceReadingSchema.extend({ measuredAt: z.string().datetime({ offset: true }) })),
+});
+
+export type SensorHistory = z.infer<typeof SensorHistorySchema>;
+export type SensorPeriod = SensorHistory["period"];
 
 // APP-03: GET /households/{id}/devices
 export const DeviceSchema = z.object({
@@ -107,4 +118,8 @@ export const DEVICE_READING_LABELS: Record<string, string> = {
   humidity: "Humidité",
   consumption: "Consommation",
   target: "Consigne",
+  presence: "Présence",
+  occupancy: "Présence",
+  opening: "Ouverture",
+  contact: "Contact",
 };

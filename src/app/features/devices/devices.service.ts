@@ -9,6 +9,9 @@ import {
   Device,
   DeviceListSchema,
   DeviceSchema,
+  SensorHistory,
+  SensorHistorySchema,
+  SensorPeriod,
   UpdateDeviceRequest,
   UpdateDeviceRequestSchema,
 } from "./device.dto";
@@ -23,6 +26,12 @@ import {
  */
 @Service()
 export class DevicesService {
+  public getSensorHistory(householdId: string, deviceId: string, period: SensorPeriod): Observable<SensorHistory> {
+    return this.httpClient.get<unknown>(
+      `${DevicesService.devicesEndpoint(householdId)}/${deviceId}/readings`, { period },
+    ).pipe(map((response) => SensorHistorySchema.parse(response)));
+  }
+
   //
   //   Interfaces
   //

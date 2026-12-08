@@ -1,5 +1,7 @@
 import { Component, input } from "@angular/core";
+import { DatePipe } from "@angular/common";
 import { TagModule } from "primeng/tag";
+import { SensorHistoryComponent } from "../sensor-history.component/sensor-history.component";
 import {
   DEVICE_PROTOCOL_LABELS,
   DEVICE_READING_LABELS,
@@ -16,7 +18,7 @@ import {
  * (<ng-content select="[deviceActions]">).
  */
 @Component({
-  imports: [TagModule],
+  imports: [TagModule, DatePipe, SensorHistoryComponent],
   selector: "app-device-card-component",
   styleUrl: "./device-card.component.css",
   templateUrl: "./device-card.component.html",
@@ -47,6 +49,12 @@ export class DeviceCardComponent {
   }
 
   public readingValue(reading: DeviceReading): string {
+    if (["presence", "occupancy"].includes(reading.key)) {
+      return ["on", "true", "1", "present"].includes(reading.value) ? "Présence détectée" : "Aucune présence";
+    }
+    if (["opening", "contact"].includes(reading.key)) {
+      return ["on", "true", "1", "open"].includes(reading.value) ? "Ouvert" : "Fermé";
+    }
     if (reading.value === "on") {
       return "Allumé";
     }

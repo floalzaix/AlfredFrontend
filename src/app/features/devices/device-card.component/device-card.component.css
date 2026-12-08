@@ -12,6 +12,7 @@
 .device__facts dt { color: var(--app-text-muted); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .device__facts dd { margin: 0; color: var(--app-text); font-weight: 600; overflow-wrap: anywhere; }
 .device__description { margin: 0; font-size: .85rem; overflow-wrap: anywhere; }
+.device__measured-at { display: block; margin-top: .25rem; color: var(--app-text); font-size: .75rem; font-weight: 400; }
 
 /* Hidden when the parent projects no action (e.g. for members). */
 .device__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--app-space-1); margin-top: auto; padding-top: var(--app-space-2); border-top: 1px solid var(--app-border); }
