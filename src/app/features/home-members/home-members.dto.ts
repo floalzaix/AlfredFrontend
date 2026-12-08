@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const HomesSchema = z.array(
   z.object({
-    id: z.uuid(),
+    id: z.string().uuid(),
     name: z.string(),
   }),
 );
