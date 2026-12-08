@@ -5,7 +5,6 @@ import { MessageService } from "primeng/api";
 import { ButtonModule } from "primeng/button";
 import { DialogModule } from "primeng/dialog";
 import { SelectModule } from "primeng/select";
-import { TagModule } from "primeng/tag";
 import { ToastModule } from "primeng/toast";
 import { forkJoin } from "rxjs";
 import { ApiError } from "../../../core/models/error";
@@ -41,7 +40,6 @@ interface SelectOption {
     ReactiveFormsModule,
     RouterLink,
     SelectModule,
-    TagModule,
     ToastModule,
   ],
   selector: "app-room-detail-component",
