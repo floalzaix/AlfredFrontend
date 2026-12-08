@@ -1,23 +1,14 @@
-import { CanActivateFn } from '@angular/router';
-import { AuthService } from '../../features/auth/auth.service';
-import { inject } from '@angular/core';
-import { catchError, map, of } from 'rxjs';
+import { inject } from "@angular/core";
+import { CanActivateFn, Router } from "@angular/router";
+import { catchError, defer, map, of } from "rxjs";
+import { AuthService } from "../../features/auth/auth.service";
 
-export const authGuard: CanActivateFn = (route, state) => {
-  //
-  //   Interfaces
-  //
-  
+export const authGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
+  const router = inject(Router);
 
-  //
-  //   Validating authentication
-  //
-  
-  return authService.getUser().pipe(
+  return defer(() => authService.getUser()).pipe(
     map(() => true),
-    catchError(() => {
-      return of(false);
-    })
+    catchError(() => of(router.parseUrl("/auth"))),
   );
 };
