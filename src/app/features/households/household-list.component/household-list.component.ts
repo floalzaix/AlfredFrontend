@@ -1,27 +1,38 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
-import { DatePipe } from "@angular/common";
-import { ButtonModule } from "primeng/button";
-import { TagModule } from "primeng/tag";
-import { ToastModule } from "primeng/toast";
-import { MessageService } from "primeng/api";
-import { Router, RouterLink } from "@angular/router";
-import { DialogModule } from "primeng/dialog";
-import { CreateHouseholdComponent } from "../create-household.component/create-household.component";
-import { ApiError } from "../../../core/models/error";
-import { HouseholdListItem } from "../household.dto";
-import { HouseholdsService } from "../households.service";
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { ButtonModule } from 'primeng/button';
+import { TagModule } from 'primeng/tag';
+import { ToastModule } from 'primeng/toast';
+import { MessageService } from 'primeng/api';
+import { Router, RouterLink } from '@angular/router';
+import { DialogModule } from 'primeng/dialog';
+import { AuthService } from '../../auth/auth.service';
+import { CreateHouseholdComponent } from '../create-household.component/create-household.component';
+import { ApiError } from '../../../core/models/error';
+import { HouseholdListItem } from '../household.dto';
+import { HouseholdsService } from '../households.service';
 
 @Component({
-  imports: [ButtonModule, TagModule, ToastModule, DialogModule, DatePipe, CreateHouseholdComponent, RouterLink],
-  selector: "app-household-list-component",
-  styleUrl: "./household-list.component.css",
-  templateUrl: "./household-list.component.html",
+  imports: [
+    ButtonModule,
+    TagModule,
+    ToastModule,
+    DialogModule,
+    DatePipe,
+    CreateHouseholdComponent,
+    RouterLink,
+  ],
+  selector: 'app-household-list-component',
+  styleUrl: './household-list.component.css',
+  templateUrl: './household-list.component.html',
 })
 export class HouseholdListComponent implements OnInit {
   private readonly householdsService = inject(HouseholdsService);
   private readonly toastService = inject(MessageService);
   private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
 
+  readonly isPlatformAdmin = signal(false);
   readonly households = signal<HouseholdListItem[]>([]);
   readonly selectedHousehold = signal<string | null>(null);
   readonly isLoading = signal(true);
@@ -34,15 +45,15 @@ export class HouseholdListComponent implements OnInit {
   readonly leaveButtonTokens = {
     root: {
       danger: {
-        background: "light-dark({red.700}, {red.400})",
-        hoverBackground: "light-dark({red.800}, {red.300})",
-        activeBackground: "light-dark({red.900}, {red.200})",
-        borderColor: "light-dark({red.700}, {red.400})",
-        hoverBorderColor: "light-dark({red.800}, {red.300})",
-        activeBorderColor: "light-dark({red.900}, {red.200})",
+        background: 'light-dark({red.700}, {red.400})',
+        hoverBackground: 'light-dark({red.800}, {red.300})',
+        activeBackground: 'light-dark({red.900}, {red.200})',
+        borderColor: 'light-dark({red.700}, {red.400})',
+        hoverBorderColor: 'light-dark({red.800}, {red.300})',
+        activeBorderColor: 'light-dark({red.900}, {red.200})',
       },
     },
-    text: { danger: { color: "light-dark({red.700}, {red.400})" } },
+    text: { danger: { color: 'light-dark({red.700}, {red.400})' } },
   };
 
   //
@@ -59,15 +70,17 @@ export class HouseholdListComponent implements OnInit {
     this.householdsService.leaveHousehold(household.id).subscribe({
       next: () => {
         // Remove stale access immediately, even if a subsequent refresh fails.
-        this.households.update((households) => households.filter((item) => item.id !== household.id));
+        this.households.update((households) =>
+          households.filter((item) => item.id !== household.id),
+        );
         if (this.selectedHousehold() === household.id) {
           this.selectedHousehold.set(null);
         }
         this.householdToLeave.set(null);
         this.leavingHouseholdId.set(null);
         this.toastService.add({
-          severity: "success",
-          summary: "Foyer quitté",
+          severity: 'success',
+          summary: 'Foyer quitté',
           detail: `Vous n'avez plus accès au foyer « ${household.name} ».`,
           life: 5000,
         });
@@ -76,7 +89,7 @@ export class HouseholdListComponent implements OnInit {
         this.leavingHouseholdId.set(null);
         this.householdToLeave.set(null);
         this.toastService.add({
-          severity: "error",
+          severity: 'error',
           summary: error.title,
           detail: error.detail,
           life: 10000,
@@ -86,6 +99,16 @@ export class HouseholdListComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.authService.getUser().subscribe({
+      next: (user) => this.isPlatformAdmin.set(user.role === 'Admin'),
+      error: (error: ApiError) =>
+        this.toastService.add({
+          severity: 'error',
+          summary: error.title,
+          detail: error.detail,
+          life: 10000,
+        }),
+    });
     this.loadHouseholds();
   }
 
@@ -101,7 +124,7 @@ export class HouseholdListComponent implements OnInit {
         this.hasLoaded.set(true);
         this.isLoading.set(false);
         this.toastService.add({
-          severity: "error",
+          severity: 'error',
           summary: error.title,
           detail: error.detail,
           life: 10000,
@@ -113,11 +136,15 @@ export class HouseholdListComponent implements OnInit {
   // Selecting a household opens its page (rename, rooms).
   public selectHousehold(householdId: string): void {
     this.selectedHousehold.set(householdId);
-    void this.router.navigate(["/households", householdId]);
+    void this.router.navigate(['/households', householdId]);
   }
 
   public deleteHousehold(household: HouseholdListItem): void {
-    if (household.role !== "Admin" || this.deletingHouseholdId() !== null || this.leavingHouseholdId() !== null) {
+    if (
+      household.role !== 'Admin' ||
+      this.deletingHouseholdId() !== null ||
+      this.leavingHouseholdId() !== null
+    ) {
       return;
     }
 
@@ -136,8 +163,8 @@ export class HouseholdListComponent implements OnInit {
           this.selectedHousehold.set(null);
         }
         this.toastService.add({
-          severity: "success",
-          summary: "Foyer supprimé",
+          severity: 'success',
+          summary: 'Foyer supprimé',
           detail: `Le foyer « ${household.name} » a été supprimé.`,
           life: 5000,
         });
@@ -147,7 +174,7 @@ export class HouseholdListComponent implements OnInit {
       error: (error: ApiError) => {
         this.deletingHouseholdId.set(null);
         this.toastService.add({
-          severity: "error",
+          severity: 'error',
           summary: error.title,
           detail: error.detail,
           life: 10000,

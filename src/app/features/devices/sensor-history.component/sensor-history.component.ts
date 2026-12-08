@@ -41,8 +41,9 @@ export class SensorHistoryComponent {
       if (points.length === 0) return [];
       const unit = readings[0].unit ?? "";
       const label = `${this.labels[key] ?? key}${unit ? ` (${unit})` : ""}`;
+      const primary = getComputedStyle(document.documentElement).getPropertyValue("--app-primary").trim() || "#3b82f6";
       const data: ChartData<"line"> = { datasets: [{
-        label, data: points, borderColor: "#3b82f6", backgroundColor: "#3b82f6",
+        label, data: points, borderColor: primary, backgroundColor: primary,
         pointRadius: points.length === 1 ? 4 : 2, borderWidth: 2, tension: 0,
         spanGaps: history.period === "24h" ? 10 * 60000 : 60 * 60000,
       }] };

@@ -65,7 +65,7 @@
       <ul class="room-detail__grid">
         @for (device of roomDevices(); track device.id) {
           <li>
-            <app-device-card-component [device]="device" [showRoom]="false">
+            <app-device-card-component [device]="device" [showRoom]="false" (deviceUpdated)="replaceDevice($event)">
               @if (isAdmin()) {
                 <ng-container ngProjectAs="[deviceActions]">
                   <p-button label="Changer de pièce" icon="pi pi-arrow-right-arrow-left" severity="secondary"

@@ -24,6 +24,9 @@
       <div>
         <dt>{{ readingLabel(reading) }}</dt>
         <dd>
+          @if (reading.key === "color") {
+            <span class="device__swatch" [style.background]="reading.value" aria-hidden="true"></span>
+          }
           {{ readingValue(reading) }}
           @if (reading.measuredAt) {
             <small class="device__measured-at">Mesuré le <time [attr.datetime]="reading.measuredAt">{{ reading.measuredAt | date:"dd/MM/yyyy HH:mm:ss" }}</time></small>
@@ -43,6 +46,8 @@
     }
     <app-sensor-history-component [device]="device()" />
   }
+
+  <app-device-controls-component [device]="device()" (updated)="deviceUpdated.emit($event)" />
 
   @if (device().description) {
     <p class="device__description app-muted">{{ device().description }}</p>
