@@ -9,6 +9,7 @@ import {
   DeleteAccountRequestSchema,
   UpdateUsernameRequest,
   UpdateUsernameRequestSchema,
+  PersonalDataExportSchema,
 } from "./account.dto";
 
 /**
@@ -18,6 +19,9 @@ import {
  */
 @Service()
 export class AccountService {
+  public exportPersonalData() {
+    return this.httpClient.get<unknown>("/auth/me/export").pipe(map(data => PersonalDataExportSchema.parse(data)));
+  }
   //
   //   Interfaces
   //

@@ -22,3 +22,5 @@
 :host ::ng-deep .routine-form .p-select { min-width: 9rem; }
 :host ::ng-deep .routine-form .p-inputnumber input { width: 7.5rem; }
 :host ::ng-deep .routine-form .p-selectbutton { flex-wrap: wrap; }
+
+@media (max-width: 480px) { .routine-form__field { min-width: 0; max-width: 100%; } :host ::ng-deep .routine-form .p-select { min-width: 0; max-width: 100%; } }

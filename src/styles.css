@@ -211,3 +211,20 @@
     line-height: 1.55;
   }
 }
+
+/* TEC-03: constrain component overlays and content without hiding overflow. */
+@layer app {
+  .app-page, .app-surface { min-width: 0; }
+  .app-page h1, .app-page h2, .app-page p { overflow-wrap: anywhere; }
+  .p-dialog { max-width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); }
+  .p-dialog-header, .p-dialog-footer { flex-wrap: wrap; gap: .75rem; }
+  .p-dialog-content { min-width: 0; }
+  .p-datatable, .p-datatable-table-container { max-width: 100%; }
+  .p-datatable-table-container { overflow-x: auto; }
+  @media (max-width: 480px) {
+    .p-toast { width: calc(100vw - 2rem); right: 1rem; left: 1rem; }
+    .p-dialog-header, .p-dialog-content, .p-dialog-footer { padding: 1rem; }
+    .p-button-label { white-space: normal; }
+    input, select, textarea { max-width: 100%; }
+  }
+}

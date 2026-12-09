@@ -67,3 +67,6 @@
 .households-dashboard__profile { display: inline-flex; align-items: center; gap: var(--app-space-2); color: var(--app-primary); font-weight: 700; text-decoration: none; }
 .households-dashboard__profile:hover { text-decoration: underline; }
 .households-dashboard__profile:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 2px; }
+
+/* TEC-03: keep every navigation action reachable on a 360px viewport. */
+@media (max-width: 640px) { .households-dashboard__topbar { flex-wrap: wrap; gap: .75rem; padding-block: 1rem; } .households-dashboard__account { width: 100%; justify-content: flex-start; } }

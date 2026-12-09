@@ -42,3 +42,5 @@
 .household-detail__routines:hover { background: color-mix(in srgb, var(--app-primary) 10%, transparent); }
 .household-detail__routines:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 2px; }
 .household-detail__scenes { margin-left: 0; }
+
+@media (max-width: 640px) { .household-detail__topbar { flex-wrap: wrap; gap: .75rem; padding-block: 1rem; } .household-detail__account { width: 100%; justify-content: flex-start; } .household-detail__meta { flex-wrap: wrap; } .household-detail__routines { margin-left: 0; } }
