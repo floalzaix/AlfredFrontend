@@ -37,7 +37,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       // Processing other known errors
       //
 
-      if ([401, 403, 404, 409].includes(error.status) || error.status === 0) {
+      if ([401, 403, 404, 409, 429].includes(error.status) || error.status === 0) {
         return throwError(
           () =>
             new ApiError(

@@ -9,6 +9,7 @@ import { AuthService } from "../../auth/auth.service";
 import { DeleteAccountComponent } from "../delete-account.component/delete-account.component";
 import { PasswordFormComponent } from "../password-form.component/password-form.component";
 import { UsernameFormComponent } from "../username-form.component/username-form.component";
+import { ExportDataComponent } from "../export-data.component/export-data.component";
 
 /**
  * Profile screen: username (AUTH-05), password (AUTH-06),
@@ -17,6 +18,7 @@ import { UsernameFormComponent } from "../username-form.component/username-form.
  */
 @Component({
   imports: [
+    ExportDataComponent,
     DeleteAccountComponent,
     LogoutButtonComponent,
     PasswordFormComponent,

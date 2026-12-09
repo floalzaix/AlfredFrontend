@@ -7,6 +7,8 @@ import {
   ChangePasswordRequestSchema,
   DeleteAccountRequest,
   DeleteAccountRequestSchema,
+  PersonalDataExport,
+  PersonalDataExportSchema,
   UpdateUsernameRequest,
   UpdateUsernameRequestSchema,
 } from "./account.dto";
@@ -27,6 +29,13 @@ export class AccountService {
   //
   //   Methods
   //
+
+  // TEC-05: GET /auth/me/export — validated JSON for client-side download only (not stored).
+  public exportPersonalData(): Observable<PersonalDataExport> {
+    return this.httpClient
+      .get<unknown>("/auth/me/export")
+      .pipe(map((data) => PersonalDataExportSchema.parse(data)));
+  }
 
   // AUTH-05: 409 when the username is already taken.
   public updateUsername(request: UpdateUsernameRequest): Observable<User> {
