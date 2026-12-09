@@ -38,6 +38,22 @@ export type DeleteAccountRequest = z.infer<typeof DeleteAccountRequestSchema>;
 
 export const PersonalDataExportSchema = z.object({
   exportedAt: z.string().datetime({ offset: true }),
-  profile: z.object({ id: z.string().uuid(), username: z.string(), email: z.string(), role: z.string(), isSuspended: z.boolean() }),
-  households: z.array(z.object({ id: z.string().uuid(), name: z.string(), createdAt: z.string().datetime({ offset: true }), role: z.string(), joinedAt: z.string().datetime({ offset: true }) })),
+  profile: z.object({
+    id: z.string().uuid(),
+    username: z.string(),
+    email: z.string(),
+    role: z.string(),
+    isSuspended: z.boolean(),
+  }),
+  households: z.array(
+    z.object({
+      id: z.string().uuid(),
+      name: z.string(),
+      createdAt: z.string().datetime({ offset: true }),
+      role: z.string(),
+      joinedAt: z.string().datetime({ offset: true }),
+    }),
+  ),
 });
+
+export type PersonalDataExport = z.infer<typeof PersonalDataExportSchema>;
