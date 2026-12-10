@@ -25,6 +25,11 @@ export class NotificationFeedComponent {
   private readonly refreshRequests = new Subject<void>();
 
   constructor() {
+    effect(() => {
+      this.householdId();
+      this.offset.set(0);
+    });
+
     effect((onCleanup) => {
       const householdId = this.householdId();
       const activity = this.activity();
