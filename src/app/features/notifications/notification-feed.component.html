@@ -1,0 +1,31 @@
+<section class="feed app-surface app-stack" [attr.aria-label]="activity() ? 'Journal du foyer' : 'Alertes du foyer'">
+  <header class="feed__header">
+    <h2>{{ activity() ? "Journal du foyer" : "Alertes du foyer" }}</h2>
+    <p-button label="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true"
+      [loading]="loading()" [disabled]="loading()" (onClick)="refresh()" />
+  </header>
+  <p class="app-muted">{{ activity() ? "Actions du foyer, de la plus récente à la plus ancienne." : "Appareils hors ligne, fenêtres ouvertes et chauffage. Actualisation automatique toutes les 30 secondes." }}</p>
+  @if (failed()) {
+    <p role="alert">Chargement impossible. Réessaie avec le bouton Actualiser.</p>
+  } @else if (loading() && items().length === 0) {
+    <p role="status">Chargement…</p>
+  } @else if (items().length === 0) {
+    <p role="status">{{ activity() ? "Aucune activité sur cette page." : "Aucune alerte sur cette page." }}</p>
+  }
+  <ul class="feed__list">
+    @for (item of items(); track item.id) {
+      <li>
+        <div class="feed__meta">
+          @if (item.username) { <strong>{{ item.username }}</strong> }
+          <time [attr.datetime]="item.occurredAt">{{ item.occurredAt | date: "dd/MM/yyyy HH:mm:ss" }}</time>
+        </div>
+        <p>{{ item.message }}</p>
+      </li>
+    }
+  </ul>
+  <nav class="feed__header" aria-label="Pagination">
+    <p-button label="Plus récent" severity="secondary" [outlined]="true" [disabled]="offset() === 0 || loading()" (onClick)="previous()" />
+    <span>Page {{ offset() / 50 + 1 }}</span>
+    <p-button label="Plus ancien" severity="secondary" [outlined]="true" [disabled]="items().length < 50 || loading()" (onClick)="next()" />
+  </nav>
+</section>
