@@ -15,6 +15,7 @@ import { RoomListComponent } from "../../rooms/room-list.component/room-list.com
 import { HouseholdListItem } from "../household.dto";
 import { HouseholdInviteCodeComponent } from "../invite-code.component/invite-code.component";
 import { HouseholdsService } from "../households.service";
+import { NotificationFeedComponent } from "../../notifications/notification-feed.component";
 
 /**
  * One household: its header, its rooms and its devices.
@@ -25,6 +26,7 @@ import { HouseholdsService } from "../households.service";
  */
 @Component({
   imports: [
+    NotificationFeedComponent,
     ButtonModule,
     DatePipe,
     DeviceListComponent,
