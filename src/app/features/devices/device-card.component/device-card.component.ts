@@ -4,6 +4,7 @@ import { TagModule } from "primeng/tag";
 import { DeviceControlsComponent } from "../device-controls.component/device-controls.component";
 import { SensorHistoryComponent } from "../sensor-history.component/sensor-history.component";
 import {
+  CYCLE_STATE_LABELS,
   DEVICE_PROTOCOL_LABELS,
   DEVICE_READING_LABELS,
   DEVICE_TYPE_ICONS,
@@ -66,6 +67,10 @@ export class DeviceCardComponent {
     }
     if (reading.value === "off") {
       return "Éteint";
+    }
+    // EVO-03: appliance cycle states.
+    if (reading.key === "cycle") {
+      return CYCLE_STATE_LABELS[reading.value] ?? reading.value;
     }
 
     const value = reading.value.replace(".", ",");

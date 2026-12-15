@@ -4,11 +4,13 @@ import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { MessageService } from "primeng/api";
 import { ButtonModule } from "primeng/button";
 import { ColorPickerModule } from "primeng/colorpicker";
+import { InputNumberModule } from "primeng/inputnumber";
+import { SelectModule } from "primeng/select";
 import { SliderModule } from "primeng/slider";
 import { ToggleSwitchModule } from "primeng/toggleswitch";
 import { debounceTime, Observable } from "rxjs";
 import { ApiError } from "../../../core/models/error";
-import { Device, DeviceCommand } from "../device.dto";
+import { CYCLE_STATE_LABELS, CycleAction, Device, DeviceCommand, hasCycle } from "../device.dto";
 import { DevicesService } from "../devices.service";
 
 /**
@@ -17,13 +19,23 @@ import { DevicesService } from "../devices.service";
  * - CTL-01: power switch (lights, plugs).
  * - CTL-02: brightness 0-100 % (lights) and color (color lights).
  * - CTL-03: shutter position 0 % (closed) to 100 % (open).
+ * - EVO-03: program + start / pause / resume / stop for the washing
+ *   machine and dishwasher, target temperature for the fridge.
  *
  * Offline devices keep their controls disabled with a clear message;
  * the API refuses them anyway (409). Sliders and color send their
  * value once the user stops moving them.
  */
 @Component({
-  imports: [ButtonModule, ColorPickerModule, ReactiveFormsModule, SliderModule, ToggleSwitchModule],
+  imports: [
+    ButtonModule,
+    ColorPickerModule,
+    InputNumberModule,
+    ReactiveFormsModule,
+    SelectModule,
+    SliderModule,
+    ToggleSwitchModule,
+  ],
   selector: "app-device-controls-component",
   styleUrl: "./device-controls.component.css",
   templateUrl: "./device-controls.component.html",
@@ -49,8 +61,22 @@ export class DeviceControlsComponent {
   readonly hasBrightness = computed(() => this.device().model.type === "Light");
   readonly hasColor = computed(() => this.hasBrightness() && this.device().model.supportsColor);
   readonly hasPosition = computed(() => this.device().model.type === "Shutter");
+  readonly hasCycle = computed(() => hasCycle(this.device().model.type));
+  readonly hasTarget = computed(() => this.device().model.type === "Fridge");
   readonly hasControls = computed(
-    () => this.hasPower() || this.hasBrightness() || this.hasPosition(),
+    () => this.hasPower() || this.hasBrightness() || this.hasPosition() || this.hasCycle() || this.hasTarget(),
+  );
+
+  // EVO-03: current cycle ("idle" when the machine reports nothing).
+  readonly cycleState = computed(
+    () => this.device().readings.find((reading) => reading.key === "cycle")?.value ?? "idle",
+  );
+  readonly cycleLabel = computed(() => CYCLE_STATE_LABELS[this.cycleState()] ?? this.cycleState());
+  readonly programOptions = computed(() =>
+    this.device().model.programs.map((program) => ({
+      label: `${program.name} (${program.minutes} min)`,
+      value: program.name,
+    })),
   );
 
   //
@@ -61,6 +87,8 @@ export class DeviceControlsComponent {
   readonly brightness = new FormControl(0, { nonNullable: true });
   readonly color = new FormControl("#FFFFFF", { nonNullable: true });
   readonly position = new FormControl(0, { nonNullable: true });
+  readonly program = new FormControl<string | null>(null);
+  readonly target = new FormControl<number | null>(null);
 
   //
   //   Constructors
@@ -77,8 +105,12 @@ export class DeviceControlsComponent {
       this.brightness.setValue(Number(value("brightness") ?? 0), { emitEvent: false });
       this.color.setValue(value("color") ?? "#FFFFFF", { emitEvent: false });
       this.position.setValue(Number(value("position") ?? 0), { emitEvent: false });
+      this.target.setValue(value("target") ? Number(value("target")) : null, { emitEvent: false });
+      if (!this.program.value) {
+        this.program.setValue(device.model.programs[0]?.name ?? null, { emitEvent: false });
+      }
 
-      for (const control of [this.power, this.brightness, this.color, this.position]) {
+      for (const control of [this.power, this.brightness, this.color, this.position, this.program, this.target]) {
         if (enabled) {
           control.enable({ emitEvent: false });
         } else {
@@ -99,6 +131,13 @@ export class DeviceControlsComponent {
     this.position.valueChanges
       .pipe(debounceTime(400), takeUntilDestroyed())
       .subscribe((position) => this.send({ position: Math.round(position) }));
+    this.target.valueChanges
+      .pipe(debounceTime(600), takeUntilDestroyed())
+      .subscribe((target) => {
+        if (target !== null) {
+          this.send({ target });
+        }
+      });
   }
 
   //
@@ -109,6 +148,17 @@ export class DeviceControlsComponent {
   public setPosition(position: number): void {
     this.position.setValue(position, { emitEvent: false });
     this.send({ position });
+  }
+
+  // EVO-03: the program is only sent when starting a cycle.
+  public cycle(action: CycleAction): void {
+    if (action === "Start") {
+      if (this.program.value) {
+        this.send({ cycle: action, program: this.program.value });
+      }
+      return;
+    }
+    this.send({ cycle: action });
   }
 
   private send(command: DeviceCommand): void {

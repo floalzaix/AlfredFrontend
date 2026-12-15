@@ -9,7 +9,7 @@ import { SelectModule } from "primeng/select";
 import { SelectButtonModule } from "primeng/selectbutton";
 import { ToggleSwitchModule } from "primeng/toggleswitch";
 import { ApiError } from "../../../core/models/error";
-import { Device, DEVICE_READING_LABELS } from "../../devices/device.dto";
+import { CYCLE_ACTION_LABELS, CycleAction, Device, DEVICE_READING_LABELS, hasCycle } from "../../devices/device.dto";
 import {
   DAY_LABELS,
   Day,
@@ -43,6 +43,9 @@ type ActionForm = FormGroup<{
   brightness: FormControl<number | null>;
   color: FormControl<string | null>;
   position: FormControl<number | null>;
+  cycle: FormControl<CycleAction | null>;
+  program: FormControl<string | null>;
+  target: FormControl<number | null>;
 }>;
 
 /**
@@ -51,7 +54,8 @@ type ActionForm = FormGroup<{
  *
  * Triggers: manual, schedule (time + days, ROU-04) or sensor
  * threshold (ROU-07). Action fields follow what the chosen device can
- * do (power, brightness, color, position). The API checks everything
+ * do (power, brightness, color, position; EVO-03: start a program at
+ * a set time, pause / stop a cycle, fridge temperature). The API checks everything
  * again and its 400 messages are shown as toasts.
  */
 @Component({
@@ -93,7 +97,9 @@ export class RoutineFormComponent {
   // Devices that can be acted on / sensors that have numeric values.
   readonly actionDevices = computed(() =>
     this.devices()
-      .filter((device) => ["Light", "Plug", "Shutter"].includes(device.model.type))
+      .filter((device) =>
+        ["Light", "Plug", "Shutter", "Fridge", "WashingMachine", "Dishwasher"].includes(device.model.type),
+      )
       .map((device) => ({ label: device.name, value: device.id })),
   );
   readonly valueDevices = computed(() =>
@@ -116,6 +122,20 @@ export class RoutineFormComponent {
     ...this.thresholdOperators,
     { label: OPERATOR_LABELS.Equals, value: "Equals" },
   ];
+  // EVO-03
+  readonly cycleOptions: Option<CycleAction | null>[] = [
+    { label: "Ne pas changer", value: null },
+    ...(["Start", "Pause", "Resume", "Stop"] as const).map((value) => ({ label: CYCLE_ACTION_LABELS[value], value })),
+  ];
+  readonly hasCycle = hasCycle;
+
+  public programOptions(deviceId: string | null): Option<string>[] {
+    return (this.device(deviceId)?.model.programs ?? []).map((program) => ({
+      label: `${program.name} (${program.minutes} min)`,
+      value: program.name,
+    }));
+  }
+
   readonly powerOptions: Option<boolean | null>[] = [
     { label: "Ne pas changer", value: null },
     { label: "Allumer", value: true },
@@ -225,6 +245,9 @@ export class RoutineFormComponent {
         brightness: action.brightness,
         color: action.color ? action.color.toUpperCase() : null,
         position: action.position,
+        cycle: action.cycle,
+        program: action.cycle === "Start" ? action.program : null,
+        target: action.target,
       })),
     };
 
@@ -309,6 +332,9 @@ export class RoutineFormComponent {
       brightness: new FormControl<number | null>(null, [Validators.min(0), Validators.max(100)]),
       color: new FormControl<string | null>(null, Validators.pattern(/^#[0-9A-Fa-f]{6}$/)),
       position: new FormControl<number | null>(null, [Validators.min(0), Validators.max(100)]),
+      cycle: new FormControl<CycleAction | null>(null),
+      program: new FormControl<string | null>(null),
+      target: new FormControl<number | null>(null, [Validators.min(1), Validators.max(8)]),
     });
   }
 }
