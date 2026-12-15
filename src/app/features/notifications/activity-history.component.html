@@ -6,7 +6,7 @@
         <li>
           <i class="pi" [class]="row.category.icon" aria-hidden="true"></i>
           <div>
-            <strong>{{ row.username }}</strong>
+            <strong>{{ displayActor(row.username) }}</strong>
             <span class="category">{{ row.category.label }}</span>
             <p>{{ row.message }}</p>
           </div>
