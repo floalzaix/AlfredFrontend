@@ -4,7 +4,20 @@ import { z } from 'zod';
 //   Enums (sent as strings by the API)
 //
 
-export const DeviceTypeSchema = z.enum(['Light', 'Shutter', 'Sensor', 'Plug', 'Thermostat']);
+export const DeviceTypeSchema = z.enum([
+  'Light',
+  'Shutter',
+  'Sensor',
+  'Plug',
+  'Thermostat',
+  // EVO-03: household appliances.
+  'Fridge',
+  'WashingMachine',
+  'Dishwasher',
+]);
+
+// EVO-03: what can be done with a washing machine / dishwasher cycle.
+export const CycleActionSchema = z.enum(['Start', 'Pause', 'Resume', 'Stop']);
 export const DeviceProtocolSchema = z.enum(['Zigbee', 'ZWave', 'Wifi', 'Mqtt', 'Matter']);
 export const DeviceStatusSchema = z.enum(['Online', 'Offline']);
 
@@ -33,6 +46,10 @@ export const DeviceCommandSchema = z
     brightness: z.number().int().min(0).max(100).optional(),
     color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
     position: z.number().int().min(0).max(100).optional(),
+    // EVO-03: cycle (program required to start) and fridge target (°C).
+    cycle: CycleActionSchema.optional(),
+    program: z.string().max(64).optional(),
+    target: z.number().min(1).max(8).optional(),
   })
   .refine((command) => Object.keys(command).length > 0);
 
@@ -48,6 +65,8 @@ export const CompatibleDeviceSchema = z.object({
   type: DeviceTypeSchema,
   protocol: DeviceProtocolSchema,
   supportsColor: z.boolean(),
+  // EVO-03: programs of a washing machine / dishwasher (empty otherwise).
+  programs: z.array(z.object({ name: z.string(), minutes: z.number().int() })).default([]),
 });
 
 export const CompatibleDeviceListSchema = z.array(CompatibleDeviceSchema);
@@ -89,6 +108,7 @@ export const DeviceListSchema = z.array(DeviceSchema);
 //
 
 export type DeviceType = z.infer<typeof DeviceTypeSchema>;
+export type CycleAction = z.infer<typeof CycleActionSchema>;
 export type DeviceProtocol = z.infer<typeof DeviceProtocolSchema>;
 export type ConnectDeviceRequest = z.infer<typeof ConnectDeviceRequestSchema>;
 export type UpdateDeviceRequest = z.infer<typeof UpdateDeviceRequestSchema>;
@@ -107,6 +127,9 @@ export const DEVICE_TYPE_LABELS: Record<DeviceType, string> = {
   Sensor: 'Capteur',
   Plug: 'Prise',
   Thermostat: 'Thermostat',
+  Fridge: 'Réfrigérateur',
+  WashingMachine: 'Lave-linge',
+  Dishwasher: 'Lave-vaisselle',
 };
 
 export const DEVICE_TYPE_ICONS: Record<DeviceType, string> = {
@@ -115,7 +138,29 @@ export const DEVICE_TYPE_ICONS: Record<DeviceType, string> = {
   Sensor: 'pi pi-gauge',
   Plug: 'pi pi-bolt',
   Thermostat: 'pi pi-sun',
+  Fridge: 'pi pi-inbox',
+  WashingMachine: 'pi pi-sync',
+  Dishwasher: 'pi pi-th-large',
 };
+
+// EVO-03: cycle states reported by the appliances.
+export const CYCLE_STATE_LABELS: Record<string, string> = {
+  idle: "À l'arrêt",
+  running: 'En cours',
+  paused: 'En pause',
+  finished: 'Terminé',
+};
+
+export const CYCLE_ACTION_LABELS: Record<z.infer<typeof CycleActionSchema>, string> = {
+  Start: 'Démarrer',
+  Pause: 'Mettre en pause',
+  Resume: 'Reprendre',
+  Stop: 'Arrêter',
+};
+
+export function hasCycle(type: DeviceType): boolean {
+  return type === 'WashingMachine' || type === 'Dishwasher';
+}
 
 export const DEVICE_PROTOCOL_LABELS: Record<DeviceProtocol, string> = {
   Zigbee: 'Zigbee',
@@ -133,6 +178,11 @@ export const DEVICE_READING_LABELS: Record<string, string> = {
   humidity: "Humidité",
   consumption: "Consommation",
   target: "Consigne",
+  freezer: "Congélateur",
+  cycle: "Cycle",
+  program: "Programme",
+  remaining: "Temps restant",
+  progress: "Avancement",
   color: "Couleur",
   presence: "Présence",
   occupancy: "Présence",

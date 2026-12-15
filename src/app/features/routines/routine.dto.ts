@@ -56,6 +56,10 @@ export const SaveRoutineSchema = z.object({
         brightness: z.number().int().min(0).max(100).nullable(),
         color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).nullable(),
         position: z.number().int().min(0).max(100).nullable(),
+        // EVO-03: start a program / pause / resume / stop, fridge target.
+        cycle: z.enum(["Start", "Pause", "Resume", "Stop"]).nullable(),
+        program: z.string().max(64).nullable(),
+        target: z.number().min(1).max(8).nullable(),
       }),
     )
     .min(1),
@@ -109,6 +113,9 @@ export const RoutineSchema = z.object({
       brightness: z.number().nullable(),
       color: z.string().nullable(),
       position: z.number().nullable(),
+      cycle: z.enum(["Start", "Pause", "Resume", "Stop"]).nullable().default(null),
+      program: z.string().nullable().default(null),
+      target: z.number().nullable().default(null),
     }),
   ),
   actionCount: z.number().int(),
@@ -168,12 +175,20 @@ export const RUN_ORIGIN_LABELS: Record<RunOrigin, string> = {
 };
 
 // "allumer, luminosité 40 %" for an action.
-export function describeAction(action: Pick<RoutineAction, "power" | "brightness" | "color" | "position">): string {
+export function describeAction(
+  action: Pick<RoutineAction, "power" | "brightness" | "color" | "position" | "cycle" | "program" | "target">,
+): string {
   const parts: string[] = [];
   if (action.power !== null) parts.push(action.power ? "allumer" : "éteindre");
   if (action.brightness !== null) parts.push(`luminosité ${action.brightness} %`);
   if (action.color !== null) parts.push(`couleur ${action.color}`);
   if (action.position !== null) parts.push(`ouverture ${action.position} %`);
+  // EVO-03
+  if (action.cycle === "Start") parts.push(`lancer le programme « ${action.program} »`);
+  if (action.cycle === "Pause") parts.push("mettre le cycle en pause");
+  if (action.cycle === "Resume") parts.push("reprendre le cycle");
+  if (action.cycle === "Stop") parts.push("arrêter le cycle");
+  if (action.target !== null) parts.push(`consigne ${String(action.target).replace(".", ",")} °C`);
   return parts.join(", ");
 }
 

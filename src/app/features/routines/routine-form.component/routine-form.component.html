@@ -113,6 +113,19 @@
             <p-inputnumber formControlName="position" [min]="0" [max]="100" suffix=" %" placeholder="Ouverture"
               ariaLabel="Ouverture du volet" />
           }
+          @if (selected && hasCycle(selected.model.type)) {
+            <p-select formControlName="cycle" [options]="cycleOptions" optionLabel="label" optionValue="value"
+              ariaLabel="Action sur le cycle" appendTo="body" />
+            @if (action.controls.cycle.value === "Start") {
+              <p-select formControlName="program" [options]="programOptions(action.controls.deviceId.value)"
+                optionLabel="label" optionValue="value" placeholder="Programme" ariaLabel="Programme"
+                appendTo="body" />
+            }
+          }
+          @if (selected?.model?.type === "Fridge") {
+            <p-inputnumber formControlName="target" [min]="1" [max]="8" [step]="0.5" suffix=" °C" mode="decimal"
+              locale="fr-FR" [maxFractionDigits]="1" placeholder="Consigne" ariaLabel="Consigne du réfrigérateur" />
+          }
           <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="removeAction(i)"
             [disabled]="form.controls.actions.length === 1" ariaLabel="Retirer l'action" />
         </div>
