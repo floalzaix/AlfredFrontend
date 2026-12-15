@@ -33,19 +33,25 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
       const body = normalizeBody(error.error);
 
+      const fieldErrors = body["errors"];
+
       if (
         error.status === 400 &&
-        body.errors &&
-        typeof body.errors === "object" &&
-        !Array.isArray(body.errors)
+        fieldErrors &&
+        typeof fieldErrors === "object" &&
+        !Array.isArray(fieldErrors)
       ) {
         return throwError(
-          () => new ValidationError(body.errors as Record<string, string[]>),
+          () => new ValidationError(fieldErrors as Record<string, string[]>),
         );
       }
 
-      const rawTitle = pickString(body.title, body.error);
-      const rawDetail = pickString(body.detail, body.message, asBodyString(error.error));
+      const rawTitle = pickString(body["title"], body["error"]);
+      const rawDetail = pickString(
+        body["detail"],
+        body["message"],
+        asBodyString(error.error),
+      );
 
       if (error.status === 0 || isTechnical(rawTitle) || isTechnical(rawDetail)) {
         console.error("Connection / technical error:", error);
