@@ -1,0 +1,98 @@
+<ng-template #timeline let-days>
+  @for (group of days; track group.day) {
+    <h3>{{ group.title }}</h3>
+    <ul>
+      @for (row of group.rows; track row.id) {
+        <li>
+          <i class="pi" [class]="row.category.icon" aria-hidden="true"></i>
+          <div>
+            <strong>{{ row.username }}</strong>
+            <span class="category">{{ row.category.label }}</span>
+            <p>{{ row.message }}</p>
+          </div>
+          <time
+            [attr.datetime]="row.occurredAt"
+            [title]="row.occurredAt | date: 'dd/MM/yyyy HH:mm:ss'"
+          >
+            {{ row.occurredAt | date: 'HH:mm' }}
+          </time>
+        </li>
+      }
+    </ul>
+  }
+</ng-template>
+<ng-container [ngTemplateOutlet]="timeline" [ngTemplateOutletContext]="{ $implicit: preview() }" />
+@if (items().length) {
+  <div class="action">
+    <p-button
+      label="Voir tout l’historique"
+      icon="pi pi-arrow-right"
+      iconPos="right"
+      [text]="true"
+      (onClick)="show()"
+    />
+  </div>
+}
+<p-drawer
+  header="Journal du foyer"
+  position="right"
+  [visible]="open()"
+  (visibleChange)="!$event && close()"
+  [blockScroll]="true"
+  [style]="{ width: 'min(100vw, 40rem)' }"
+>
+  <div class="filters">
+    <label
+      >Rechercher
+      <input
+        pInputText
+        type="search"
+        placeholder="Nom ou action"
+        #queryInput
+        [value]="query()"
+        (input)="query.set(queryInput.value)"
+      />
+    </label>
+    <label
+      >Date
+      <input pInputText type="date" #dayInput [value]="day()" (input)="day.set(dayInput.value)" />
+    </label>
+    <label
+      >Utilisateur
+      <select #actorInput [value]="actor()" (change)="actor.set(actorInput.value)">
+        <option value="">Tous les utilisateurs</option>
+        @for (name of actors(); track name) {
+          <option [value]="name">{{ name }}</option>
+        }
+      </select>
+    </label>
+    <label
+      >Catégorie
+      <select #categoryInput [value]="category()" (change)="category.set(categoryInput.value)">
+        <option value="">Toutes les catégories</option>
+        @for (type of categories; track type.label) {
+          <option [value]="type.label">{{ type.label }}</option>
+        }
+      </select>
+    </label>
+  </div>
+  <div class="summary">
+    <span role="status">{{ results().length }} sur {{ history().length }} actions chargées</span>
+    <p-button label="Réinitialiser" severity="secondary" [text]="true" (onClick)="reset()" />
+  </div>
+  @if (!results().length) {
+    <p>Aucune action ne correspond aux filtres.</p>
+  }
+  <ng-container [ngTemplateOutlet]="timeline" [ngTemplateOutletContext]="{ $implicit: groups() }" />
+  @if (more()) {
+    <div class="action">
+      <p-button
+        label="Charger les actions précédentes"
+        [outlined]="true"
+        [loading]="loading()"
+        [disabled]="loading()"
+        (onClick)="loadMore()"
+      />
+    </div>
+  }
+</p-drawer>

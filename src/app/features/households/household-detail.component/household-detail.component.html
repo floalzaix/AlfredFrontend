@@ -71,13 +71,13 @@
 
     <div class="household-detail__sections">
       <app-notification-feed [householdId]="current.id" />
-      @if (isAdmin()) {
-        <app-notification-feed [householdId]="current.id" [activity]="true" />
-      }
       <app-room-list-component #roomList [householdId]="current.id" [isAdmin]="isAdmin()"
         (roomsChanged)="deviceList.load()" />
       <app-device-list-component #deviceList [householdId]="current.id" [isAdmin]="isAdmin()"
         (devicesChanged)="roomList.loadRooms()" />
+      @if (isAdmin()) {
+        <app-notification-feed [householdId]="current.id" [activity]="true" />
+      }
       <app-home-members-component
         [householdId]="current.id"
         [householdName]="current.name"

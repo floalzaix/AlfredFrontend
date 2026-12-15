@@ -1,3 +1,4 @@
+import { ActivityHistoryComponent } from "./activity-history.component";
 import { Component, effect, inject, input, signal } from "@angular/core";
 import { DatePipe } from "@angular/common";
 import { ButtonModule } from "primeng/button";
@@ -9,7 +10,7 @@ import { FeedItem, NotificationsService } from "./notifications.service";
 /** Poll only while mounted; switching household or page cancels the previous request. */
 @Component({
   selector: "app-notification-feed",
-  imports: [DatePipe, ButtonModule],
+  imports: [DatePipe, ButtonModule, ActivityHistoryComponent],
   templateUrl: "./notification-feed.component.html",
   styleUrl: "./notification-feed.component.css",
 })
