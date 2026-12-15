@@ -184,7 +184,9 @@ export function describeAction(
   if (action.color !== null) parts.push(`couleur ${action.color}`);
   if (action.position !== null) parts.push(`ouverture ${action.position} %`);
   // EVO-03
-  if (action.cycle === "Start") parts.push(`lancer le programme « ${action.program} »`);
+  if (action.cycle === "Start" && action.program) {
+    parts.push(`lancer le programme « ${action.program} »`);
+  }
   if (action.cycle === "Pause") parts.push("mettre le cycle en pause");
   if (action.cycle === "Resume") parts.push("reprendre le cycle");
   if (action.cycle === "Stop") parts.push("arrêter le cycle");
