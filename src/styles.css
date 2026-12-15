@@ -34,47 +34,52 @@
 }
 
 @layer app {
+  /*
+   * Clair : mêmes couches que le sombre (canvas / panneau / élevé),
+   * en gris bleuté | le bleu reste l'accent (primary, liens, tips).
+   */
   :root {
-    --app-bg: #f4f7fb;
-    --app-bg-accent: #e8eef6;
-    --app-surface: #ffffff;
-    --app-surface-elevated: #ffffff;
-    --app-text: #0b1f3a;
-    --app-text-muted: #5a6f86;
-    --app-border: #d7e0ea;
-    --app-primary: var(--p-primary-color, #3b82f6);
+    --app-bg: #e8eaee;
+    --app-bg-accent: #dde0e5;
+    --app-surface: #f0f1f4;
+    --app-surface-elevated: #f7f8fa;
+    --app-text: #1a1f26;
+    --app-text-muted: #5c6570;
+    --app-border: #c5c9d1;
+    --app-primary: var(--p-primary-color, #253d56);
     --app-primary-contrast: var(--p-primary-contrast-color, #ffffff);
-    --app-hero-from: #0b1f3a;
-    --app-hero-via: #14365f;
-    --app-hero-to: #1d4f8c;
-    --app-shadow-sm: 0 1px 2px rgba(11, 31, 58, 0.06);
-    --app-shadow-md: 0 8px 24px rgba(11, 31, 58, 0.1);
+    --app-hero-from: #0f1419;
+    --app-hero-via: #1a2430;
+    --app-hero-to: #243447;
+    --app-shadow-sm: 0 1px 0 rgba(11, 31, 58, 0.04);
+    --app-shadow-md: 0 1px 2px rgba(11, 31, 58, 0.06);
     --app-radius: 0;
     --app-space-1: 0.25rem;
     --app-space-2: 0.5rem;
     --app-space-3: 0.75rem;
     --app-space-4: 1rem;
-    --app-space-5: 1.5rem;
-    --app-space-6: 2rem;
-    --app-space-7: 3rem;
+    --app-space-5: 1.25rem;
+    --app-space-6: 1.5rem;
+    --app-space-7: 2rem;
     --app-font-display: "Manrope", "Segoe UI", sans-serif;
     --app-font-brand: "Syne", "Manrope", sans-serif;
     --app-container: 72rem;
+    --app-panel-pad: var(--app-space-4);
   }
 
   html.app-dark {
-    --app-bg: #060d18;
-    --app-bg-accent: #0b1628;
-    --app-surface: #0f1c30;
-    --app-surface-elevated: #13233a;
-    --app-text: #eef3f8;
-    --app-text-muted: #9bb0c4;
-    --app-border: #1e3352;
-    --app-hero-from: #040a12;
-    --app-hero-via: #0b1628;
-    --app-hero-to: #123056;
-    --app-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-    --app-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.45);
+    --app-bg: #0a0e14;
+    --app-bg-accent: #121820;
+    --app-surface: #161c26;
+    --app-surface-elevated: #1a222e;
+    --app-text: #e8eaed;
+    --app-text-muted: #8b95a5;
+    --app-border: #2a3340;
+    --app-hero-from: #070a0e;
+    --app-hero-via: #121820;
+    --app-hero-to: #1a2430;
+    --app-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --app-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.3);
   }
 
   /*
@@ -135,26 +140,25 @@
   }
 
   /*
-   * SelectButton checked : entre blanc pur et bleu saturé —
-   * glace bleutée + texte navy (contraste AA, moins « aquarelle »).
+   * SelectButton checked : gris bleuté sobre + texte foncé (contraste AA).
    */
   .p-selectbutton .p-togglebutton.p-togglebutton-checked,
   .p-selectbutton .p-togglebutton.p-togglebutton-checked:hover {
-    background: #d9e4f5 !important;
-    border-color: #d9e4f5 !important;
-    color: #0b1f3a !important;
+    background: #d5dae3 !important;
+    border-color: #d5dae3 !important;
+    color: #1a1f26 !important;
   }
 
   .p-selectbutton .p-togglebutton.p-togglebutton-checked .p-togglebutton-content,
   .p-selectbutton .p-togglebutton.p-togglebutton-checked:hover .p-togglebutton-content {
     background: transparent !important;
     box-shadow: none !important;
-    color: #0b1f3a !important;
+    color: #1a1f26 !important;
   }
 
   .p-selectbutton .p-togglebutton.p-togglebutton-checked .p-togglebutton-label,
   .p-selectbutton .p-togglebutton.p-togglebutton-checked .p-togglebutton-icon {
-    color: #0b1f3a !important;
+    color: #1a1f26 !important;
   }
 
   .p-toggleswitch-slider {
@@ -200,15 +204,171 @@
   .app-title {
     margin: 0;
     font-family: var(--app-font-display);
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-weight: 650;
+    letter-spacing: -0.01em;
     color: var(--app-text);
   }
 
   .app-subtitle {
     margin: 0;
     color: var(--app-text-muted);
-    line-height: 1.55;
+    line-height: 1.5;
+    font-size: 0.9375rem;
+  }
+
+  /*
+   * Aide : icône + pTooltip (pas de bandeau .app-tip).
+   * Garder .app-tip uniquement si un tip doit rester toujours visible.
+   */
+  .app-help {
+    display: inline-grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--app-text-muted);
+    cursor: help;
+  }
+
+  .app-help:hover { color: var(--app-text); }
+
+  .app-help:focus-visible {
+    outline: 2px solid var(--app-primary);
+    outline-offset: 2px;
+  }
+
+  .app-tip {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--app-space-2);
+    margin: 0;
+    padding: var(--app-space-2) var(--app-space-3);
+    border: 1px solid var(--app-border);
+    border-left: 3px solid var(--app-primary);
+    background: color-mix(in srgb, var(--app-primary) 6%, var(--app-surface));
+    color: var(--app-text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .app-tip i {
+    flex: none;
+    margin-top: 0.1rem;
+    color: var(--app-primary);
+  }
+
+  .app-page-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-2);
+    padding: var(--app-space-4) 0 var(--app-space-3);
+  }
+
+  .app-page-header h1 {
+    margin: 0;
+    font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  }
+
+  .app-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--app-space-3);
+  }
+
+  .app-section-heading h2 {
+    margin: 0 0 var(--app-space-1);
+    font-size: 1rem;
+    font-weight: 650;
+    color: var(--app-text);
+  }
+
+  .app-section-heading p {
+    margin: 0;
+    font-size: 0.8125rem;
+  }
+
+  /* Panneau de section : même rythme partout (foyer, profil, …). */
+  .app-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-3);
+    padding: var(--app-panel-pad);
+    background: var(--app-surface-elevated);
+    border: 1px solid var(--app-border);
+    box-shadow: var(--app-shadow-sm);
+    min-width: 0;
+  }
+
+  .app-panel > .app-section-heading,
+  .app-panel > .app-tip {
+    margin: 0;
+  }
+
+  .app-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--app-border);
+    background: var(--app-surface);
+  }
+
+  .app-list__row {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-3);
+    min-height: 3.25rem;
+    padding: var(--app-space-2) var(--app-space-3);
+  }
+
+  .app-list__row + .app-list__row {
+    border-top: 1px solid var(--app-border);
+  }
+
+  .app-list__main {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--app-space-2) var(--app-space-3);
+  }
+
+  .app-list__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--app-space-1);
+    margin-left: auto;
+  }
+
+  /* Scroll reveal (directive appReveal) | type Apple, sobre. */
+  .app-reveal {
+    opacity: 0;
+    transform: translate3d(0, 1.25rem, 0);
+    transition:
+      opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+  }
+
+  .app-reveal--in {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
   }
 }
 
@@ -221,6 +381,24 @@
   .p-dialog-content { min-width: 0; }
   .p-datatable, .p-datatable-table-container { max-width: 100%; }
   .p-datatable-table-container { overflow-x: auto; }
+
+  /* DataTable : aligné sur les listes app (évite le rendu « grille Excel »). */
+  .p-datatable .p-datatable-thead > tr > th,
+  .p-datatable .p-datatable-tbody > tr > td {
+    border-color: var(--app-border) !important;
+    background: transparent !important;
+    color: var(--app-text);
+    padding: 0.65rem 0.75rem !important;
+  }
+  .p-datatable .p-datatable-thead > tr > th {
+    background: var(--app-surface) !important;
+    color: var(--app-text-muted) !important;
+    font-size: 0.75rem;
+    font-weight: 650;
+  }
+  .p-datatable.p-datatable-hoverable-rows .p-datatable-tbody > tr:hover {
+    background: color-mix(in srgb, var(--app-primary) 5%, var(--app-surface-elevated)) !important;
+  }
   @media (max-width: 480px) {
     .p-toast { width: calc(100vw - 2rem); right: 1rem; left: 1rem; }
     .p-dialog-header, .p-dialog-content, .p-dialog-footer { padding: 1rem; }

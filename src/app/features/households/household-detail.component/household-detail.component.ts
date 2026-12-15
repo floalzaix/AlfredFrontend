@@ -1,12 +1,11 @@
 import { Component, computed, effect, inject, input, signal } from "@angular/core";
-import { DatePipe } from "@angular/common";
 import { FormControl, ReactiveFormsModule, Validators } from "@angular/forms";
 import { RouterLink } from "@angular/router";
 import { MessageService } from "primeng/api";
 import { ButtonModule } from "primeng/button";
 import { InputTextModule } from "primeng/inputtext";
-import { TagModule } from "primeng/tag";
 import { ToastModule } from "primeng/toast";
+import { Tooltip } from "primeng/tooltip";
 import { ApiError } from "../../../core/models/error";
 import { LogoutButtonComponent } from "../../../shared/components/logout-button/logout-button.component";
 import { DeviceListComponent } from "../../devices/device-list.component/device-list.component";
@@ -28,7 +27,6 @@ import { NotificationFeedComponent } from "../../notifications/notification-feed
   imports: [
     NotificationFeedComponent,
     ButtonModule,
-    DatePipe,
     DeviceListComponent,
     HomeMembersComponent,
     HouseholdInviteCodeComponent,
@@ -37,8 +35,8 @@ import { NotificationFeedComponent } from "../../notifications/notification-feed
     ReactiveFormsModule,
     RoomListComponent,
     RouterLink,
-    TagModule,
     ToastModule,
+    Tooltip,
   ],
   selector: "app-household-detail-component",
   styleUrl: "./household-detail.component.css",

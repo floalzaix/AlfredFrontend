@@ -6,25 +6,32 @@
       <i class="pi pi-arrow-left" aria-hidden="true"></i>
       <span>Mes foyers</span>
     </a>
-    <span class="household-detail__context">ESPACE DOMOTIQUE</span>
-    <div class="household-detail__account">
-      <a class="household-detail__profile" routerLink="/profile">
+    <nav class="household-detail__nav" aria-label="Raccourcis du foyer">
+      @if (household(); as current) {
+        <a class="household-detail__nav-link" [routerLink]="['/households', current.id, 'routines']">
+          <i class="pi pi-bolt" aria-hidden="true"></i>
+          <span>Routines</span>
+        </a>
+        <a class="household-detail__nav-link" [routerLink]="['/households', current.id, 'scenes']">
+          <i class="pi pi-palette" aria-hidden="true"></i>
+          <span>Scènes</span>
+        </a>
+      }
+      <a class="household-detail__nav-link" routerLink="/profile">
         <i class="pi pi-user" aria-hidden="true"></i>
-        <span>Mon profil</span>
+        <span>Profil</span>
       </a>
       <app-logout-button />
-    </div>
+    </nav>
   </header>
 
   @if (isLoading()) {
     <div class="household-detail__state" role="status">
       <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
-      <span>Chargement du foyer…</span>
+      <span>Chargement…</span>
     </div>
   } @else if (household(); as current) {
-    <section class="household-detail__intro" aria-labelledby="household-title">
-      <p class="household-detail__eyebrow">FOYER</p>
-
+    <section class="app-page-header" aria-labelledby="household-title">
       @if (isEditing()) {
         <form class="household-detail__rename" (submit)="$event.preventDefault(); renameHousehold()">
           <input pInputText id="household-rename" type="text" [formControl]="nameControl" maxlength="100"
@@ -47,26 +54,27 @@
         }
       } @else {
         <div class="household-detail__title-row">
-          <h1 id="household-title" class="app-title">{{ current.name }}</h1>
+          <div class="household-detail__heading">
+            <h1 id="household-title" class="app-title">{{ current.name }}</h1>
+            <p class="app-muted household-detail__role">
+              {{ isAdmin() ? "Administrateur" : "Membre" }}
+            </p>
+          </div>
+          <button
+            type="button"
+            class="app-help"
+            pTooltip="Commencez par les pièces, puis connectez des appareils. Les routines automatisent ; les scènes regroupent plusieurs lumières."
+            tooltipPosition="bottom"
+            aria-label="Aide sur l’organisation du foyer"
+          >
+            <i class="pi pi-info-circle" aria-hidden="true"></i>
+          </button>
           @if (isAdmin()) {
             <p-button label="Renommer" icon="pi pi-pencil" severity="secondary" [text]="true"
               (onClick)="startEditing()" ariaLabel="Renommer le foyer" />
           }
         </div>
       }
-
-      <div class="household-detail__meta">
-        <p-tag [value]="isAdmin() ? 'Administrateur' : 'Membre'" [severity]="isAdmin() ? 'info' : 'secondary'" />
-        <span class="app-muted">Créé le {{ current.createdAt | date: "dd/MM/yyyy" }}</span>
-        <a class="household-detail__routines" [routerLink]="['/households', current.id, 'routines']">
-          <i class="pi pi-bolt" aria-hidden="true"></i>
-          <span>Routines</span>
-        </a>
-        <a class="household-detail__routines household-detail__scenes" [routerLink]="['/households', current.id, 'scenes']">
-          <i class="pi pi-palette" aria-hidden="true"></i>
-          <span>Scènes</span>
-        </a>
-      </div>
     </section>
 
     <div class="household-detail__sections">
@@ -89,7 +97,6 @@
     </div>
   } @else {
     <div class="household-detail__state">
-      <i class="pi pi-home household-detail__state-icon" aria-hidden="true"></i>
       <strong>Foyer introuvable</strong>
       <span>Ce foyer n'existe pas ou vous n'en êtes pas membre.</span>
       <a class="household-detail__back" routerLink="/households">Retour à mes foyers</a>

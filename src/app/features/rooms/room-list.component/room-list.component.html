@@ -1,11 +1,11 @@
 <p-confirmdialog />
 
-<section class="rooms" aria-labelledby="rooms-title">
-  <div class="rooms__heading">
+<section class="app-panel rooms" aria-labelledby="rooms-title">
+  <div class="app-section-heading rooms__heading">
     <div>
       <h2 id="rooms-title">Pièces</h2>
       <p class="app-muted">
-        {{ isAdmin() ? "Organisez les pièces de ce foyer." : "Les pièces de ce foyer." }}
+        {{ isAdmin() ? "Ex. Salon, Cuisine… puis assignez-y des appareils." : "Pièces du foyer." }}
       </p>
     </div>
     <p-button label="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true"

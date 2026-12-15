@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { MessageService } from "primeng/api";
 import { ToastModule } from "primeng/toast";
+import { Tooltip } from "primeng/tooltip";
 import { ApiError } from "../../../core/models/error";
 import { User } from "../../../core/models/user";
 import { LogoutButtonComponent } from "../../../shared/components/logout-button/logout-button.component";
@@ -24,6 +25,7 @@ import { ExportDataComponent } from "../export-data.component/export-data.compon
     PasswordFormComponent,
     RouterLink,
     ToastModule,
+    Tooltip,
     UsernameFormComponent,
   ],
   selector: "app-profile-component",

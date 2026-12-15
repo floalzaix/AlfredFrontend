@@ -76,6 +76,7 @@ Principes :
 - Les **routes** ciblent des pages dans `shared/pages/`.
 - Les pages **composent** des composants issus des features ou de `shared/components/`.
 - L’UI s’appuie sur **[PrimeNG](https://primeng.org/)** (pas d’autre kit de composants).
+- Style visuel : **pro / sobre** (bleu, angles 90°, tips courts) — voir [documentation/UI.md](./documentation/UI.md) et [AGENTS.md](./AGENTS.md).
 - Les appels API passent par `AsyncHttpClient`, avec validation Zod.
 - L’utilisateur courant est récupéré via `AuthService.getUser()`.
 - Les erreurs HTTP sont transformées en `ApiError` / `ValidationError` et affichées via toasts PrimeNG.
@@ -105,8 +106,9 @@ Développement actuel : `http://localhost:5050/api` (voir
 | Document | Public |
 | --- | --- |
 | [documentation/HOW_TO_ADD_A_FEATURE.md](./documentation/HOW_TO_ADD_A_FEATURE.md) | Développeurs — ajouter une feature |
+| [documentation/UI.md](./documentation/UI.md) | Développeurs / IA — style UI sobre (obligatoire) |
 | [documentation/COMMANDS.md](./documentation/COMMANDS.md) | Développeurs — commandes npm / Angular CLI |
-| [AGENTS.md](./AGENTS.md) | Agents IA — conventions et architecture à respecter |
+| [AGENTS.md](./AGENTS.md) | Agents IA — conventions, architecture et design à respecter |
 
 ---
 

@@ -6,6 +6,7 @@ import { ButtonModule } from "primeng/button";
 import { ConfirmDialogModule } from "primeng/confirmdialog";
 import { TagModule } from "primeng/tag";
 import { ToastModule } from "primeng/toast";
+import { Tooltip } from "primeng/tooltip";
 import { forkJoin } from "rxjs";
 import { ApiError } from "../../../core/models/error";
 import { LogoutButtonComponent } from "../../../shared/components/logout-button/logout-button.component";
@@ -45,6 +46,7 @@ import { RoutinesService } from "../routines.service";
     RouterLink,
     TagModule,
     ToastModule,
+    Tooltip,
   ],
   providers: [ConfirmationService],
   selector: "app-routine-list-component",

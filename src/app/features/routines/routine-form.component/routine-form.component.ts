@@ -176,7 +176,7 @@ export class RoutineFormComponent {
   }
 
   //
-  //   Methods — template helpers
+  //   Methods | template helpers
   //
 
   public device(deviceId: string | null): Device | undefined {
@@ -207,7 +207,7 @@ export class RoutineFormComponent {
   }
 
   //
-  //   Methods — save
+  //   Methods | save
   //
 
   public save(): void {

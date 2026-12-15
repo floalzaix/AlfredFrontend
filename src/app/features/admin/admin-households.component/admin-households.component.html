@@ -33,7 +33,7 @@
         <td><strong>{{ household.name }}</strong></td>
         <td>{{ household.createdAt | date: "dd/MM/yyyy" }}</td>
         <td>{{ household.memberCount }}</td>
-        <td>{{ household.adminUsernames.join(", ") || "—" }}</td>
+        <td>{{ household.adminUsernames.join(", ") || "|" }}</td>
         <td>{{ household.deviceCount }}</td>
         <td>
           <p-button label="Voir" icon="pi pi-eye" severity="secondary" [text]="true"

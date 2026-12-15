@@ -22,7 +22,7 @@
               @for (result of item.results; track $index) {
                 <li [class.run__result--failed]="!result.success">
                   <i [class]="result.success ? 'pi pi-check' : 'pi pi-times'" aria-hidden="true"></i>
-                  <strong>{{ result.deviceName }}</strong> — {{ result.message }}
+                  <strong>{{ result.deviceName }}</strong> | {{ result.message }}
                   <span class="app-visually-hidden-text">{{ result.success ? "(réussi)" : "(échec)" }}</span>
                 </li>
               }

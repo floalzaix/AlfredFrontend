@@ -20,10 +20,20 @@
     </div>
   </header>
 
-  <section class="scenes__intro" aria-labelledby="scenes-title">
-    <p class="scenes__eyebrow">AMBIANCES</p>
+  <section class="app-page-header" aria-labelledby="scenes-title">
     <div class="scenes__title-row">
-      <h1 id="scenes-title" class="app-title">Scènes</h1>
+      <div class="scenes__heading">
+        <h1 id="scenes-title" class="app-title">Scènes</h1>
+        <button
+          type="button"
+          class="app-help"
+          pTooltip="Une scène pilote plusieurs lumières d'un coup (bande ou grille). Il en faut au moins deux connectées pour en créer une."
+          tooltipPosition="bottom"
+          aria-label="Aide sur les scènes"
+        >
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+        </button>
+      </div>
       <div class="scenes__title-actions">
         <p-button label="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true"
           [loading]="isLoading()" (onClick)="load()" />
@@ -33,7 +43,6 @@
         }
       </div>
     </div>
-    <p class="app-muted">Plusieurs lumières en bande (1D) ou en grille (2D) qui changent ensemble, d'un seul geste.</p>
   </section>
 
   @if (isLoading() && scenes().length === 0) {
@@ -109,7 +118,7 @@
       @for (item of last.result.results; track item.deviceId) {
         <li [class.scene-result__failed]="!item.success">
           <i [class]="item.success ? 'pi pi-check' : 'pi pi-times'" aria-hidden="true"></i>
-          <strong>{{ item.deviceName }}</strong> — {{ item.message }}
+          <strong>{{ item.deviceName }}</strong> | {{ item.message }}
         </li>
       }
     </ul>

@@ -3,6 +3,7 @@
 Guide pas à pas pour ajouter une nouvelle fonctionnalité tout en respectant l’architecture du projet.
 
 Pour le détail des commandes CLI, voir [COMMANDS.md](./COMMANDS.md).  
+Pour le style UI, voir [UI.md](./UI.md).  
 Pour les règles destinées aux agents IA, voir [AGENTS.md](../AGENTS.md).
 
 ---
@@ -27,8 +28,9 @@ Règles essentielles :
 4. Les appels HTTP passent par `AsyncHttpClient`, avec validation Zod des réponses.
 5. L’utilisateur courant se récupère uniquement via `AuthService.getUser()`.
 6. L’UI utilise **PrimeNG** pour les composants (boutons, champs, toasts, tableaux, dialogs, etc.) — [documentation PrimeNG](https://primeng.org/).
-7. Les erreurs HTTP sont déjà mappées en `ApiError` / `ValidationError` : affichez-les avec un toast PrimeNG.
-8. Ajoutez `authGuard` sur la route **uniquement** si la page est privée.
+7. Le style visuel est **pro / sobre** (bleu, angles 90°, tips) — [UI.md](./UI.md) et [AGENTS.md](../AGENTS.md).
+8. Les erreurs HTTP sont déjà mappées en `ApiError` / `ValidationError` (messages FR, jamais de texte technique type « Failed to fetch ») : affichez-les avec un toast PrimeNG.
+9. Ajoutez `authGuard` sur la route **uniquement** si la page est privée.
 
 ---
 
@@ -69,6 +71,7 @@ Ne pas appeler `HttpClient` directement depuis la feature.
 ### 3. Implémenter le(s) composant(s) feature
 
 - **UI : PrimeNG obligatoire** — boutons (`pButton`), champs, labels flottants, toasts, etc. Consulter la [doc PrimeNG](https://primeng.org/) pour l’API de chaque composant. Ne pas introduire une autre lib UI.
+- **Style visuel** : logiciel pro **sobre** (bleu / navy, angles 90°, tips courts). Suivre [UI.md](./UI.md) et la section *Visual design* de [AGENTS.md](../AGENTS.md). Utiliser `.app-page-header`, `.app-section-heading`, `.app-tip` ; pas d’eyebrows, pas de hero marketing, pas de dégradés décoratifs.
 - Formulaires : Signal Forms si possible, sinon Reactive Forms.
 - État local : `signal` / `computed`.
 - Affichage des erreurs :
@@ -151,6 +154,7 @@ Sinon, gardez le composant dans la feature.
 - [ ] User courant via `AuthService.getUser()` si nécessaire
 - [ ] Guard présent seulement si la page est privée
 - [ ] Composants UI via PrimeNG ([doc](https://primeng.org/))
+- [ ] Style sobre respecté ([UI.md](./UI.md) : 0 radius, tips, pas de look « IA »)
 - [ ] Chaînes en double quotes (`"`)
 - [ ] Accessibilité de base (labels, contraste, focus)
 
@@ -179,3 +183,4 @@ La feature `auth` illustre le modèle attendu :
 - Réintercepter les status HTTP dans chaque composant (déjà fait par `errorInterceptor`)
 - Créer des dossiers parallèles (`views/`, `containers/`, pages dans la feature) sans décision d’équipe
 - Remplacer ou doubler PrimeNG par une autre lib UI (Material, Bootstrap, etc.)
+- Réintroduire un look « IA » / marketing (eyebrows, logo lettre par lettre, gros hero, bandes dégradées sur les cartes, coins arrondis, thème violet)

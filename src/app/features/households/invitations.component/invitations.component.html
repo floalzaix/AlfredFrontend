@@ -1,52 +1,43 @@
-<section class="household-invitations" aria-labelledby="household-invitations-title">
-  <header class="household-invitations__header">
-    <p class="household-invitations__eyebrow">ALFRED / INVITATIONS</p>
-    <h2 id="household-invitations-title" class="app-title">Rejoindre un foyer</h2>
-    <p class="app-muted">
-      Saisissez le code reçu d'un administrateur pour rejoindre son foyer.
-    </p>
-  </header>
+<section
+  class="household-invitations"
+  aria-labelledby="household-invitations-title"
+>
+  <div class="household-invitations__copy">
+    <h2 id="household-invitations-title">Rejoindre un foyer</h2>
+    <p class="app-muted">Collez le code reçu d'un admin (16 caractères).</p>
+  </div>
 
-  <section
-    class="app-surface app-surface--elevated household-invitations__panel"
-    aria-labelledby="join-title"
+  <form
+    class="household-invitations__form"
+    (submit)="$event.preventDefault(); join()"
   >
-    <h3 id="join-title">Code d'invitation</h3>
-    <p class="app-muted" id="code-help">
-      Les 16 caractères transmis par un administrateur du foyer.
-    </p>
-
-    <form class="app-stack app-stack--tight" (submit)="$event.preventDefault(); join()">
-      <p-floatlabel variant="on">
-        <input
-          pInputText
-          id="invite-code"
-          type="text"
-          [formControl]="invitationCode"
-          maxlength="16"
-          autocomplete="off"
-          spellcheck="false"
-          aria-describedby="code-help"
-          [readOnly]="joining()"
-          (input)="joined.set(false)"
-        />
-        <label for="invite-code">Code d'invitation</label>
-      </p-floatlabel>
-
-      <p-button
-        type="submit"
-        label="Rejoindre le foyer"
-        icon="pi pi-sign-in"
-        [fluid]="true"
-        [disabled]="invitationCode.invalid || joining()"
-        [loading]="joining()"
+    <p-floatlabel variant="on">
+      <input
+        pInputText
+        id="invite-code"
+        type="text"
+        [formControl]="invitationCode"
+        maxlength="16"
+        autocomplete="off"
+        spellcheck="false"
+        [readOnly]="joining()"
+        (input)="joined.set(false)"
       />
-    </form>
+      <label for="invite-code">Code d'invitation</label>
+    </p-floatlabel>
 
-    <div role="status">
-      @if (joined()) {
-        <p class="household-invitations__success">Vous avez rejoint le foyer.</p>
-      }
-    </div>
-  </section>
+    <p-button
+      type="submit"
+      label="Rejoindre"
+      icon="pi pi-sign-in"
+      [disabled]="invitationCode.invalid || joining()"
+      [loading]="joining()"
+    />
+  </form>
+
+  <div class="household-invitations__status" role="status">
+    @if (joined()) {
+      <p class="household-invitations__success">Foyer rejoint.</p>
+    }
+  </div>
 </section>

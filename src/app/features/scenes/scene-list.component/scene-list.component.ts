@@ -7,6 +7,7 @@ import { ConfirmDialogModule } from "primeng/confirmdialog";
 import { DialogModule } from "primeng/dialog";
 import { TagModule } from "primeng/tag";
 import { ToastModule } from "primeng/toast";
+import { Tooltip } from "primeng/tooltip";
 import { forkJoin } from "rxjs";
 import { ApiError } from "../../../core/models/error";
 import { LogoutButtonComponent } from "../../../shared/components/logout-button/logout-button.component";
@@ -44,6 +45,7 @@ import { ScenesService } from "../scenes.service";
     ScenePreviewComponent,
     TagModule,
     ToastModule,
+    Tooltip,
   ],
   providers: [ConfirmationService],
   selector: "app-scene-list-component",

@@ -3,7 +3,8 @@ import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { ConfirmationService, MessageService } from "primeng/api";
 import { ButtonModule } from "primeng/button";
 import { ConfirmDialogModule } from "primeng/confirmdialog";
-import { TableModule } from "primeng/table";
+import { TagModule } from "primeng/tag";
+import { Tooltip } from "primeng/tooltip";
 import {
   catchError,
   combineLatest,
@@ -33,7 +34,8 @@ type LoadState<T> =
   imports: [
     ButtonModule,
     ConfirmDialogModule,
-    TableModule,
+    TagModule,
+    Tooltip,
   ],
   providers: [ConfirmationService],
   selector: "app-home-members-component",

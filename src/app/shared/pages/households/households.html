@@ -1,8 +1,3 @@
-<div id="households-page">
-  <app-household-list-component #householdList />
-  <div class="households-page__invitations">
-    <app-household-invitations-component
-      (householdJoined)="householdList.loadHouseholds()"
-    />
-  </div>
+<div id="households-page" class="app-page">
+  <app-household-list-component />
 </div>

@@ -30,7 +30,7 @@ export class AccountService {
   //   Methods
   //
 
-  // TEC-05: GET /auth/me/export — validated JSON for client-side download only (not stored).
+  // TEC-05: GET /auth/me/export | validated JSON for client-side download only (not stored).
   public exportPersonalData(): Observable<PersonalDataExport> {
     return this.httpClient
       .get<unknown>("/auth/me/export")

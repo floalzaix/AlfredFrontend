@@ -1,32 +1,36 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { ButtonModule } from 'primeng/button';
-import { TagModule } from 'primeng/tag';
-import { ToastModule } from 'primeng/toast';
-import { MessageService } from 'primeng/api';
-import { Router, RouterLink } from '@angular/router';
-import { DialogModule } from 'primeng/dialog';
-import { AuthService } from '../../auth/auth.service';
-import { CreateHouseholdComponent } from '../create-household.component/create-household.component';
-import { ApiError } from '../../../core/models/error';
-import { LogoutButtonComponent } from '../../../shared/components/logout-button/logout-button.component';
-import { HouseholdListItem } from '../household.dto';
-import { HouseholdsService } from '../households.service';
+import { Component, inject, OnInit, signal } from "@angular/core";
+import { DatePipe } from "@angular/common";
+import { ButtonModule } from "primeng/button";
+import { ToastModule } from "primeng/toast";
+import { MessageService } from "primeng/api";
+import { Router, RouterLink } from "@angular/router";
+import { DialogModule } from "primeng/dialog";
+import { Tooltip } from "primeng/tooltip";
+import { AuthService } from "../../auth/auth.service";
+import { CreateHouseholdComponent } from "../create-household.component/create-household.component";
+import { HouseholdInvitationsComponent } from "../invitations.component/invitations.component";
+import { ApiError } from "../../../core/models/error";
+import { LogoutButtonComponent } from "../../../shared/components/logout-button/logout-button.component";
+import { RevealDirective } from "../../../shared/components/reveal/reveal.directive";
+import { HouseholdListItem } from "../household.dto";
+import { HouseholdsService } from "../households.service";
 
 @Component({
   imports: [
     ButtonModule,
-    TagModule,
     ToastModule,
     DialogModule,
     DatePipe,
     CreateHouseholdComponent,
+    HouseholdInvitationsComponent,
     LogoutButtonComponent,
+    RevealDirective,
     RouterLink,
+    Tooltip,
   ],
-  selector: 'app-household-list-component',
-  styleUrl: './household-list.component.css',
-  templateUrl: './household-list.component.html',
+  selector: "app-household-list-component",
+  styleUrl: "./household-list.component.css",
+  templateUrl: "./household-list.component.html",
 })
 export class HouseholdListComponent implements OnInit {
   private readonly householdsService = inject(HouseholdsService);

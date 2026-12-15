@@ -1,12 +1,20 @@
 <section
-  class="app-surface app-surface--elevated invite-code"
+  class="app-panel invite-code"
   aria-labelledby="invite-code-title"
 >
   <header class="invite-code__header">
-    <h2 id="invite-code-title" class="app-title">Inviter un membre</h2>
-    <p class="app-muted">
-      Générez un code et envoyez-le à la personne à ajouter au foyer.
-    </p>
+    <div class="invite-code__title-row">
+      <h2 id="invite-code-title" class="app-title">Inviter un membre</h2>
+      <button
+        type="button"
+        class="app-help"
+        pTooltip="Générez un code, copiez-le, puis envoyez-le à la personne."
+        tooltipPosition="bottom"
+        aria-label="Aide sur l’invitation"
+      >
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+      </button>
+    </div>
   </header>
 
   <div class="invite-code__actions">

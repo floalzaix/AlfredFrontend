@@ -2,6 +2,7 @@ import { Component, inject, input, signal } from "@angular/core";
 import { finalize } from "rxjs";
 import { MessageService } from "primeng/api";
 import { ButtonModule } from "primeng/button";
+import { Tooltip } from "primeng/tooltip";
 import { ApiError } from "../../../core/models/error";
 import { InvitationsService } from "../invitations.service";
 
@@ -10,7 +11,7 @@ import { InvitationsService } from "../invitations.service";
  * current household (no UUID to type).
  */
 @Component({
-  imports: [ButtonModule],
+  imports: [ButtonModule, Tooltip],
   selector: "app-household-invite-code-component",
   styleUrl: "./invite-code.component.css",
   templateUrl: "./invite-code.component.html",

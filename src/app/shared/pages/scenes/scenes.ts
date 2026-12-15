@@ -2,7 +2,7 @@ import { Component, input } from "@angular/core";
 import { SceneListComponent } from "../../../features/scenes/scene-list.component/scene-list.component";
 
 /**
- * Route /households/:householdId/scenes (ROU-10) — param bound
+ * Route /households/:householdId/scenes (ROU-10) | param bound
  * through withComponentInputBinding().
  */
 @Component({

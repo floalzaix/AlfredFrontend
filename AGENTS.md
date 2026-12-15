@@ -2,6 +2,8 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 Human-oriented docs live in `documentation/`. Prefer those for onboarding; this file is the source of truth for AI agents.
 
+**UI style is mandatory** for any frontend change: follow *Visual design & theming* below and [documentation/UI.md](./documentation/UI.md). Prefer a sober pro product UI over marketing / “AI-generated” chrome.
+
 ---
 
 ## Project architecture (mandatory)
@@ -108,19 +110,45 @@ Use the same section titles when they fit (`Enums`, `Forms`, `Constructors`, `Fi
 
 ### Visual design & theming (mandatory)
 
-Direction: **bleu corporate, moderne, minimaliste, pro**. Inspiré d’un look consulting (navy / steel blue / accents bleus).
+Direction: **logiciel pro sobre**, palette **bleu / navy**, angles **90°**. UI **simple et instinctive** pour un public non technique : peu de texte, **tips courts**, toutes les features restent accessibles.
+
+Tone reference: screens like `household-list`, `household-detail` — dense headers, flat panels, contextual tips. Not a marketing landing page.
+
+**Exception — auth page:** keep the branded login/register look (hero backdrop, letter-spaced Alfred wordmark, elevated card). Do **not** sobérize `shared/pages/auth/` or `features/auth/auth.component/` unless the user explicitly asks.
+
+See also: [documentation/UI.md](./documentation/UI.md).
+
+#### Product UX (mandatory)
+
+- Prefer **short labels** and **one tip** over paragraphs of explanation.
+- Prefer help via `.app-help` + `pTooltip` (info icon). Do not add new `.app-tip` banners.
+- Page headers: `.app-page-header` + compact `h1` (utility in `styles.css`). Do **not** rebuild huge hero intros (`clamp(2rem…3rem)` marketing titles, tall padding).
+- Section headers: `.app-section-heading` when a title + action row is needed.
+- Empty / loading states: short copy, left-aligned or simple dashed box — no big icon hero blocks unless already present and useful.
+- Keep **all features**; simplify presentation, do not hide capabilities behind “cute” empty marketing sections.
+
+#### Anti-patterns (do NOT introduce — “AI look”)
+
+- Eyebrows / kicker lines in small caps with wide letter-spacing (`ESPACE DOMOTIQUE`, `VOTRE ESPACE…`, `AMBIANCES`, etc.).
+- Letter-spaced brand marks (one letter per flex cell with `space-between`) — **except** on the auth page (allowed there).
+- Heavy decorative backgrounds: multi-layer gradients, grid overlays, clip-path shapes, radial glows — **except** on the auth page (allowed there).
+- Card “visual” bands with large icons + gradient headers.
+- Purple / indigo AI defaults, glassmorphism, soft multi-layer shadows, pill clusters, stat strips, floating badges.
+- Rounded corners (any radius other than **0**).
+- Inter / Roboto / system-ui as primary UI fonts on branded surfaces.
 
 #### Geometry
 
-- **No border-radius** — angles stricts à **90°** partout (cards, buttons, inputs, dialogs, toast, toggles, etc.).
+- **No border-radius** — angles stricts à **90°** everywhere (cards, buttons, inputs, dialogs, toast, toggles, etc.).
 - Enforce via design tokens in `AlfredPreset` (`primitive.borderRadius.* = "0"`) **and** global CSS overrides in `styles.css` (PrimeNG sometimes ignores tokens on nested parts).
 
 #### Colors & surfaces
 
-- Primary palette: **blue** (tokens `{blue.*}` in the preset).
+- Primary palette: **blue** (tokens `{blue.*}` in the preset). Keep existing navy / steel blue family — do not retheme.
 - Light: surfaces slate/white ; Dark: navy (`#0b1628` / `#060d18` family).
 - App CSS variables live in `src/styles.css` (`--app-bg`, `--app-surface`, `--app-text`, `--app-primary`, `--app-border`, `--app-hero-*`, …).
 - Prefer these `--app-*` variables (and PrimeNG `var(--p-*)`) over hard-coded hex in feature CSS, except when fixing contrast on a known fragile component.
+- Shadows stay **subtle** (`--app-shadow-sm` / `--app-shadow-md` in `styles.css`). Do not inflate to large soft drops.
 
 #### Dark mode (PrimeNG official API)
 
@@ -149,14 +177,19 @@ Use existing classes instead of reinventing:
 | Class | Role |
 | --- | --- |
 | `.app-page` | Full-height page shell |
-| `.app-surface` / `.app-surface--elevated` | Sharp panels with border/shadow |
+| `.app-page-header` | Compact page title block (+ optional tip) |
+| `.app-section-heading` | Section title row + actions |
+| `.app-panel` | Feature section (unified padding / border) |
+| `.app-list` / `.app-list__row` | Row lists (prefer over heavy tables) |
+| `.app-surface` / `.app-surface--elevated` | Sharp panels with border / light shadow |
 | `.app-stack` / `.app-stack--tight` | Vertical flex gap |
 | `.app-title` / `.app-subtitle` / `.app-muted` | Typography helpers |
+| `.app-help` | Info icon + `pTooltip` for contextual help |
 
 #### Typography
 
 - UI body/titles: **Manrope** (loaded in `index.html`).
-- Brand wordmark: **Syne** via `--app-font-brand` — larger, uppercase, letters spread with flex `space-between` (not tiny tracked Inter-like labels).
+- Brand wordmark: **Syne** via `--app-font-brand` — simple uppercase word (e.g. `Alfred`), modest size. **Not** letter-by-letter spread layouts.
 - Do not default to Inter / Roboto / system stacks for branded surfaces.
 
 ### Components
@@ -206,6 +239,7 @@ Pipeline:
 Rules for agents:
 
 - Do **not** re-implement HTTP status mapping in components
+- Never surface raw technical strings to users (`Failed to fetch`, CORS, `Http failure…`) | the interceptor already replaces them with FR copy
 - Type subscribe errors as `ApiError` (or handle `ValidationError` when field-level UX is needed)
 - Toast pattern (already used in auth):
 
@@ -268,9 +302,10 @@ Do not invent a parallel “isLoggedIn” flag that bypasses `getUser()` / token
 7. Current user → `AuthService.getUser()` only
 8. Match section comments and double-quoted strings
 9. UI controls via PrimeNG — https://primeng.org/
-10. Visual: **0 radius**, blue minimalist look, `--app-*` / `AlfredPreset`; check PrimeNG **inner** parts + **light/dark** contrast
+10. Visual: **pro / sober** (see Visual design + [documentation/UI.md](./documentation/UI.md)) | **0 radius**, blue palette, `--app-*` / `AlfredPreset`, `.app-help` / `.app-page-header`; check PrimeNG **inner** parts + **light/dark** contrast
 11. Dark mode only via `ThemeService` + class `.app-dark` (do not fork theming)
+12. Do **not** reintroduce AI-looking chrome (eyebrows, hero gradients, letter-spread logos, decorative card bands)
 
 Do not invent parallel folders (`pages/` at feature root, `views/`, `containers/`, etc.) unless the user explicitly requests a migration.
 Do not add another UI component library alongside PrimeNG.
-Do not reintroduce rounded corners, purple/indigo default AI themes, or a second dark-mode mechanism.
+Do not reintroduce rounded corners, purple/indigo default AI themes, marketing heroes, or a second dark-mode mechanism.
