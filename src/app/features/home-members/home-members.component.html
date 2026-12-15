@@ -1,44 +1,48 @@
 <p-confirmdialog />
 
-<section class="app-surface app-surface--elevated app-stack home-members" aria-labelledby="members-title">
-  <h2 class="app-title" id="members-title">
-    @if (householdName(); as name) {
-      Membres du foyer {{ name }}
-    } @else {
-      Membres du foyer
-    }
-  </h2>
+<section class="app-panel home-members" aria-labelledby="members-title">
+  <div class="app-section-heading">
+    <div class="home-members__title-row">
+      <h2 class="app-title" id="members-title">Membres</h2>
+      <button
+        type="button"
+        class="app-help"
+        pTooltip="Les admins gèrent le foyer. Un membre peut être promu ou retiré."
+        tooltipPosition="bottom"
+        aria-label="Aide sur les membres"
+      >
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
 
   @if (members(); as memberList) {
     @if (memberList.status === "loading") {
-      <p class="app-muted" role="status">Chargement des membres.</p>
+      <p class="app-muted home-members__status" role="status">Chargement…</p>
     } @else if (memberList.status === "error") {
-      <p role="status">Impossible de charger les membres de ce foyer.</p>
+      <p class="home-members__status" role="status">Impossible de charger les membres.</p>
     } @else if (memberList.data.length === 0) {
-      <p class="app-muted" role="status">Aucun membre pour ce foyer.</p>
+      <p class="app-muted home-members__status" role="status">Aucun membre.</p>
     } @else {
-      <p-table [value]="memberList.data">
-        <ng-template #header>
-          <tr>
-            <th scope="col">Pseudo</th>
-            <th scope="col">Rôle</th>
+      <ul class="app-list">
+        @for (member of memberList.data; track member.userId ?? member.username) {
+          <li class="app-list__row">
+            <div class="app-list__main">
+              <span class="home-members__name">{{ member.username }}</span>
+              <p-tag
+                [value]="member.role === 'Admin' ? 'Admin' : 'Membre'"
+                [severity]="member.role === 'Admin' ? 'info' : 'secondary'"
+              />
+            </div>
             @if (isAdmin()) {
-              <th scope="col">Actions</th>
-            }
-          </tr>
-        </ng-template>
-        <ng-template #body let-member>
-          <tr>
-            <td>{{ member.username }}</td>
-            <td>{{ member.role === "Admin" ? "Admin" : "Membre" }}</td>
-            @if (isAdmin()) {
-              <td class="home-members__actions">
+              <div class="app-list__actions">
                 @if (member.userId) {
                   @if (member.role === "Member") {
                     <p-button
                       label="Promouvoir"
                       icon="pi pi-arrow-up"
                       size="small"
+                      [text]="true"
                       [disabled]="managing()"
                       (onClick)="promote(member)"
                     />
@@ -48,6 +52,7 @@
                       icon="pi pi-arrow-down"
                       severity="secondary"
                       size="small"
+                      [text]="true"
                       [disabled]="managing()"
                       (onClick)="demote(member)"
                     />
@@ -58,20 +63,21 @@
                       icon="pi pi-user-minus"
                       severity="danger"
                       size="small"
+                      [text]="true"
                       [disabled]="managing()"
                       (onClick)="remove(member)"
                     />
                   }
                 } @else {
-                  <span class="app-muted">—</span>
+                  <span class="app-muted">|</span>
                 }
-              </td>
+              </div>
             }
-          </tr>
-        </ng-template>
-      </p-table>
+          </li>
+        }
+      </ul>
     }
   } @else {
-    <p class="app-muted" role="status">Chargement des membres.</p>
+    <p class="app-muted home-members__status" role="status">Chargement…</p>
   }
 </section>

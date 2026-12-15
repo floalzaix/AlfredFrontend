@@ -3,6 +3,7 @@ import { Component, effect, inject, input, signal } from "@angular/core";
 import { DatePipe } from "@angular/common";
 import { ButtonModule } from "primeng/button";
 import { MessageService } from "primeng/api";
+import { Tooltip } from "primeng/tooltip";
 import { catchError, EMPTY, startWith, Subject, switchMap, timer, merge } from "rxjs";
 import { ApiError } from "../../core/models/error";
 import { FeedItem, NotificationsService } from "./notifications.service";
@@ -10,7 +11,7 @@ import { FeedItem, NotificationsService } from "./notifications.service";
 /** Poll only while mounted; switching household or page cancels the previous request. */
 @Component({
   selector: "app-notification-feed",
-  imports: [DatePipe, ButtonModule, ActivityHistoryComponent],
+  imports: [DatePipe, ButtonModule, ActivityHistoryComponent, Tooltip],
   templateUrl: "./notification-feed.component.html",
   styleUrl: "./notification-feed.component.css",
 })

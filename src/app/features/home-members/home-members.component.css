@@ -3,17 +3,37 @@
   width: 100%;
 }
 
-.home-members {
-  padding: clamp(1rem, 4vw, 2rem);
+.home-members .app-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.home-members__title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-space-2);
+}
+
+.home-members__name {
+  font-weight: 650;
+  color: var(--app-text);
   overflow-wrap: anywhere;
 }
 
-.home-members .app-title {
+.home-members__status {
   margin: 0;
+  font-size: 0.875rem;
 }
 
-.home-members__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+@media (max-width: 480px) {
+  .app-list__row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .app-list__actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+  }
 }

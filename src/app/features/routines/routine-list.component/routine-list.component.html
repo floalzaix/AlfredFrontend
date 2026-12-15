@@ -16,10 +16,20 @@
     </div>
   </header>
 
-  <section class="routines__intro" aria-labelledby="routines-title">
-    <p class="routines__eyebrow">AUTOMATISATIONS</p>
+  <section class="app-page-header" aria-labelledby="routines-title">
     <div class="routines__title-row">
-      <h1 id="routines-title" class="app-title">Routines</h1>
+      <div class="routines__heading">
+        <h1 id="routines-title" class="app-title">Routines</h1>
+        <button
+          type="button"
+          class="app-help"
+          pTooltip="Déclencheur → conditions → actions. Exemple : à 7h, si personne n'est là, éteindre les lumières."
+          tooltipPosition="bottom"
+          aria-label="Aide sur les routines"
+        >
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+        </button>
+      </div>
       <div class="routines__title-actions">
         <p-button label="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true"
           [loading]="isLoading()" (onClick)="load()" />
@@ -28,7 +38,6 @@
         }
       </div>
     </div>
-    <p class="app-muted">Quand un déclencheur survient, si les conditions sont réunies, alors les actions s'enchaînent.</p>
   </section>
 
   @if (isLoading() && routines().length === 0) {

@@ -1,9 +1,9 @@
 /* Shared layout of the platform administration pages (SUP-02 to SUP-04). */
 :host { display: block; width: 100%; }
 
-.admin { width: min(100%, 76rem); margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 4rem; }
-.admin__heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--app-space-4); padding: clamp(2rem, 5vw, 3.5rem) 0 var(--app-space-5); }
-.admin__heading h1 { margin: 0 0 var(--app-space-1); font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.admin { width: min(100%, 76rem); margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 3rem; }
+.admin__heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--app-space-4); padding: var(--app-space-5) 0 var(--app-space-4); }
+.admin__heading h1 { margin: 0 0 var(--app-space-1); font-size: clamp(1.35rem, 2.5vw, 1.75rem); }
 .admin__heading p { margin: 0; }
 .admin__filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--app-space-2); }
 .admin__field { display: flex; flex-direction: column; gap: var(--app-space-1); font-size: .85rem; font-weight: 600; }

@@ -2,83 +2,78 @@
   display: block;
   min-width: 0;
 }
+
 h3 {
-  font-size: 0.88rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
   margin: 1rem 0 0.25rem;
   color: var(--app-text-muted);
 }
+
 h3:first-child {
   margin-top: 0;
 }
+
 ul,
 p {
   margin: 0;
   padding: 0;
 }
+
 li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: start;
+  align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 0;
   overflow-wrap: anywhere;
   color: var(--app-text);
 }
+
 li + li,
 .action {
   border-top: 1px solid var(--app-border);
 }
+
 i {
-  --tone: var(--app-text-muted);
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  color: color-mix(in srgb, var(--tone) 55%, var(--app-text));
-  background: color-mix(in srgb, var(--tone) 12%, var(--app-surface));
+  display: block;
+  font-size: 0.95rem;
+  color: var(--app-text-muted);
 }
-.pi-users {
-  --tone: #008477;
-}
-.pi-microchip {
-  --tone: #246ee0;
-}
-.pi-bolt {
-  --tone: #cc7500;
-}
-.pi-th-large {
-  --tone: #b74560;
-}
-.pi-home {
-  --tone: #52831a;
-}
+
 .category,
 time,
 .summary {
   color: var(--app-text-muted);
   font-size: 0.82rem;
 }
+
 .category {
   display: inline-block;
   margin-inline-start: 0.5rem;
 }
+
 time {
   font-variant-numeric: tabular-nums;
   padding-top: 0.15rem;
 }
+
 p {
   font-size: 0.92rem;
   margin-top: 0.15rem;
 }
+
 .action {
   text-align: center;
   padding-top: 0.65rem;
 }
+
 .filters {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
   gap: 0.8rem;
 }
+
 label {
   display: grid;
   gap: 0.35rem;
@@ -86,18 +81,21 @@ label {
   font-size: 0.9rem;
   font-weight: 600;
 }
+
 input,
 select {
   width: 100%;
   min-width: 0;
   font-weight: 400;
 }
+
 select {
   padding: 0.55rem;
   background: var(--app-surface);
   color: var(--app-text);
   border: 1px solid var(--app-border);
 }
+
 .summary {
   display: flex;
   flex-wrap: wrap;
@@ -105,6 +103,7 @@ select {
   justify-content: space-between;
   margin-block: 0.75rem;
 }
+
 @media (max-width: 32rem) {
   li {
     gap: 0.5rem;

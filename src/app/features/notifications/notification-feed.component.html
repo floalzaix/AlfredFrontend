@@ -1,9 +1,22 @@
 <section
-  class="feed app-surface app-stack"
+  class="feed app-panel"
   [attr.aria-label]="activity() ? 'Journal du foyer' : 'Alertes du foyer'"
 >
   <header class="feed__header">
-    <h2>{{ activity() ? 'Journal du foyer' : 'Alertes du foyer' }}</h2>
+    <div class="feed__title-row">
+      <h2>{{ activity() ? "Journal" : "Alertes" }}</h2>
+      @if (!activity()) {
+        <button
+          type="button"
+          class="app-help"
+          pTooltip="Les alertes ne se créent pas à la main : elles sont générées automatiquement (appareil hors ligne, fenêtre, chauffage…). Actualisation toutes les 30 s."
+          tooltipPosition="bottom"
+          aria-label="Pourquoi il n’y a pas de bouton pour ajouter une alerte"
+        >
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+        </button>
+      }
+    </div>
     <p-button
       label="Actualiser"
       icon="pi pi-refresh"
@@ -17,8 +30,8 @@
   <p class="app-muted">
     {{
       activity()
-        ? 'Les 5 dernières actions'
-        : 'Appareils hors ligne, fenêtres ouvertes et chauffage. Actualisation automatique toutes les 30 secondes.'
+        ? "5 dernières actions."
+        : "Surveillance automatique | pas de création manuelle."
     }}
   </p>
   @if (failed()) {
@@ -27,7 +40,11 @@
     <p role="status">Chargement…</p>
   } @else if (items().length === 0) {
     <p role="status">
-      {{ activity() ? 'Aucune activité dans ce foyer.' : 'Aucune alerte sur cette page.' }}
+      {{
+        activity()
+          ? "Aucune activité dans ce foyer."
+          : "Aucune alerte pour l’instant. Elles apparaissent seules quand un appareil le signale."
+      }}
     </p>
   }
   @if (activity()) {

@@ -1,7 +1,7 @@
 <p-button label="Historique" icon="pi pi-chart-line" severity="contrast" [outlined]="true"
   [ariaLabel]="'Voir l\'historique du capteur ' + device().name" (onClick)="visible.set(true)" />
 
-<p-dialog [header]="'Historique — ' + device().name" [visible]="visible()"
+<p-dialog [header]="'Historique | ' + device().name" [visible]="visible()"
   (visibleChange)="visible.set($event)" [modal]="true" [draggable]="false" [closable]="false"
   [style]="{ width: '56rem', maxWidth: 'calc(100vw - 2rem)' }">
   <div class="sensor-history__periods" role="group" aria-label="Période de l'historique">

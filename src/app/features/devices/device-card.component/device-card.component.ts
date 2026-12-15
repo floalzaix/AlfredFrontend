@@ -51,6 +51,17 @@ export class DeviceCardComponent {
   //   Methods
   //
 
+  /** Type seul, ou type · modèle si le modèle n’est pas redondant. */
+  public deviceMeta(): string {
+    const type = this.typeLabels[this.device().model.type];
+    const model = this.device().model.name?.trim() ?? "";
+    const name = this.device().name?.trim() ?? "";
+    if (!model || model === name || model === type) {
+      return type;
+    }
+    return `${type} · ${model}`;
+  }
+
   public readingLabel(reading: DeviceReading): string {
     return DEVICE_READING_LABELS[reading.key] ?? reading.key;
   }

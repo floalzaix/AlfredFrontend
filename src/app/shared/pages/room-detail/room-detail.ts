@@ -2,7 +2,7 @@ import { Component, input } from "@angular/core";
 import { RoomDetailComponent } from "../../../features/rooms/room-detail.component/room-detail.component";
 
 /**
- * Route /households/:householdId/rooms/:roomId (PIE-03/04/06) —
+ * Route /households/:householdId/rooms/:roomId (PIE-03/04/06) |
  * params bound through withComponentInputBinding().
  */
 @Component({

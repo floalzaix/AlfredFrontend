@@ -18,15 +18,14 @@
       <span>Chargement de la pièce…</span>
     </div>
   } @else if (room(); as current) {
-    <section class="room-detail__intro" aria-labelledby="room-title">
-      <p class="room-detail__eyebrow">PIÈCE</p>
+    <section class="app-page-header" aria-labelledby="room-title">
       <div class="room-detail__title-row">
         <h1 id="room-title" class="app-title">{{ current.name }}</h1>
         <p-button label="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true"
           [loading]="isLoading()" (onClick)="load()" />
       </div>
       <p class="app-muted">
-        {{ roomDevices().length }} {{ roomDevices().length > 1 ? "appareils" : "appareil" }} dans cette pièce
+        {{ roomDevices().length }} {{ roomDevices().length > 1 ? "appareils" : "appareil" }}
       </p>
     </section>
 

@@ -19,13 +19,9 @@
   </ng-template>
 </p-dialog>
 
-<main class="households-dashboard app-page">
-  <header class="households-dashboard__topbar">
-    <div class="households-dashboard__brand">
-      <span class="households-dashboard__mark">A</span>
-      <span>ALFRED</span>
-    </div>
-    <span class="households-dashboard__context">ESPACE DOMOTIQUE</span>
+<main class="households-dashboard">
+  <header class="households-dashboard__topbar" appReveal>
+    <div class="households-dashboard__brand">Alfred</div>
     @if (isPlatformAdmin()) {
       <p-button
         label="Administration"
@@ -44,94 +40,102 @@
     </div>
   </header>
 
-  <section class="households-dashboard__intro">
-    <div>
-      <p class="households-dashboard__eyebrow">VOTRE ESPACE PERSONNEL</p>
-      <h1 class="app-title">Mes foyers</h1>
-      <p class="app-subtitle">Retrouvez vos logements et gérez leur environnement connecté.</p>
-    </div>
-    <div class="households-dashboard__count" aria-live="polite">
-      <strong>{{ households().length }}</strong>
-      <span>{{ households().length > 1 ? 'foyers' : 'foyer' }}</span>
-    </div>
-  </section>
-
-  <section class="households-dashboard__section" aria-labelledby="households-list-title">
-    <div class="households-dashboard__section-heading">
-      <div>
-        <h2 id="households-list-title">Vos espaces</h2>
-        <p class="app-muted">Sélectionnez un foyer pour ses pièces, appareils et membres.</p>
+  <section
+    class="app-page-header"
+    aria-labelledby="households-list-title"
+    appReveal="60ms"
+  >
+    <div class="app-section-heading">
+      <div class="households-dashboard__title-row">
+        <h1 id="households-list-title" class="app-title">Mes foyers</h1>
+        <button
+          type="button"
+          class="app-help"
+          pTooltip="Ouvrez un foyer pour gérer pièces, appareils, routines et scènes."
+          tooltipPosition="bottom"
+          aria-label="Aide sur les foyers"
+        >
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+        </button>
       </div>
       <p-button label="Actualiser" icon="pi pi-refresh" severity="secondary" [outlined]="true"
         [disabled]="leavingHouseholdId() !== null || deletingHouseholdId() !== null"
         [loading]="isLoading()" (onClick)="loadHouseholds()" />
     </div>
+  </section>
+
+  <section
+    class="households-dashboard__section"
+    aria-label="Liste des foyers"
+    appReveal="100ms"
+  >
 
     @if (isLoading()) {
       <div class="households-state" role="status">
         <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
-        <span>Chargement de vos foyers…</span>
+        <span>Chargement…</span>
       </div>
     } @else if (households().length === 0) {
       <div class="households-empty">
-        <div class="households-empty__icon"><i class="pi pi-home" aria-hidden="true"></i></div>
-        <h3>Aucun foyer pour le moment</h3>
+        <h3>Aucun foyer</h3>
         <p class="app-muted">
-          Créez votre premier foyer pour commencer à organiser vos appareils connectés.
+          Créez-en un ou rejoignez-en un avec un code, ci-dessous.
         </p>
       </div>
     } @else {
-      <div class="households-grid">
-        @for (household of households(); track household.id) {
-          <article class="household-card">
-            <div class="household-card__visual">
-              <i class="pi pi-home" aria-hidden="true"></i>
-              <p-tag [value]="household.role === 'Admin' ? 'Administrateur' : 'Membre'"
-                [severity]="household.role === 'Admin' ? 'info' : 'secondary'" />
+      <ul class="households-rows">
+        @for (household of households(); track household.id; let i = $index) {
+          <li
+            class="household-row"
+            [appReveal]="(80 + i * 60) + 'ms'"
+          >
+            <div class="household-row__main">
+              <h3 class="household-row__name">{{ household.name }}</h3>
+              <p class="app-muted household-row__meta">
+                <span class="household-row__role">
+                  {{ household.role === "Admin" ? "Administrateur" : "Membre" }}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>Créé le {{ household.createdAt | date:"dd/MM/yyyy" }}</span>
+              </p>
             </div>
-            <div class="household-card__body">
-              <h3>{{ household.name }}</h3>
-              <p class="app-muted">Créé le {{ household.createdAt | date:"dd/MM/yyyy" }}</p>
+            <div class="household-row__actions">
+              <p-button label="Ouvrir"
+                icon="pi pi-arrow-right"
+                iconPos="right" (onClick)="selectHousehold(household.id)"
+                [attr.aria-label]="'Ouvrir le foyer ' + household.name" />
+              <p-button label="Quitter" icon="pi pi-sign-out" severity="danger" [text]="true"
+                [dt]="leaveButtonTokens"
+                [loading]="leavingHouseholdId() === household.id"
+                [disabled]="leavingHouseholdId() !== null || deletingHouseholdId() !== null"
+                (onClick)="householdToLeave.set(household)"
+                [pt]="{ root: { 'aria-controls': 'leave-household-dialog', 'aria-expanded': householdToLeave()?.id === household.id } }"
+                [ariaLabel]="'Quitter le foyer ' + household.name" />
+              @if (household.role === "Admin") {
+                <p-button label="Supprimer" icon="pi pi-trash" severity="danger" [text]="true"
+                  [loading]="deletingHouseholdId() === household.id"
+                  [disabled]="deletingHouseholdId() !== null || leavingHouseholdId() !== null"
+                  (onClick)="deleteHousehold(household)"
+                  [attr.aria-label]="'Supprimer le foyer ' + household.name" />
+              }
             </div>
-            <footer class="household-card__footer">
-              <span><i class="pi pi-shield" aria-hidden="true"></i> {{ household.role === "Admin" ? "Gestion complète" : "Accès membre" }}</span>
-              <div class="household-card__actions">
-                <p-button label="Ouvrir"
-                  icon="pi pi-arrow-right"
-                  iconPos="right" [text]="true" (onClick)="selectHousehold(household.id)"
-                  [attr.aria-label]="'Ouvrir le foyer ' + household.name" />
-                <p-button label="Quitter" icon="pi pi-sign-out" severity="danger" [text]="true"
-                  [dt]="leaveButtonTokens"
-                  [loading]="leavingHouseholdId() === household.id"
-                  [disabled]="leavingHouseholdId() !== null || deletingHouseholdId() !== null"
-                  (onClick)="householdToLeave.set(household)"
-                  [pt]="{ root: { 'aria-controls': 'leave-household-dialog', 'aria-expanded': householdToLeave()?.id === household.id } }"
-                  [ariaLabel]="'Quitter le foyer ' + household.name" />
-                @if (household.role === "Admin") {
-                  <p-button label="Supprimer" icon="pi pi-trash" severity="danger" [text]="true"
-                    [loading]="deletingHouseholdId() === household.id"
-                    [disabled]="deletingHouseholdId() !== null || leavingHouseholdId() !== null"
-                    (onClick)="deleteHousehold(household)"
-                    [attr.aria-label]="'Supprimer le foyer ' + household.name" />
-                }
-              </div>
-            </footer>
-          </article>
+          </li>
         }
-      </div>
+      </ul>
     }
   </section>
 
-  <section class="households-dashboard__create" aria-labelledby="create-household-heading">
-    <div class="households-dashboard__create-copy">
-      <span class="households-dashboard__create-icon"
-        ><i class="pi pi-plus" aria-hidden="true"></i
-      ></span>
-      <div>
-        <h2 id="create-household-heading">Un nouveau logement ?</h2>
-        <p class="app-muted">Ajoutez un foyer pour commencer à centraliser sa domotique.</p>
+  <div class="households-dashboard__actions" appReveal="140ms">
+    <section class="households-dashboard__action" aria-labelledby="create-household-heading">
+      <div class="households-dashboard__create-copy">
+        <h2 id="create-household-heading">Nouveau foyer</h2>
+        <p class="app-muted">Donnez-lui un nom pour commencer.</p>
       </div>
-    </div>
-    <app-create-household-component (householdCreated)="onHouseholdCreated()" />
-  </section>
+      <app-create-household-component (householdCreated)="onHouseholdCreated()" />
+    </section>
+
+    <app-household-invitations-component
+      (householdJoined)="loadHouseholds()"
+    />
+  </div>
 </main>
